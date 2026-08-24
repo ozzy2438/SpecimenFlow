@@ -58,15 +58,28 @@ specimenflow verify-dashboards   # executes every catalog query against the ware
 ## AWS (optional, real services)
 
 ```bash
-aws sts get-caller-identity --profile default
+aws login --profile default --region ap-southeast-2
+aws sts get-caller-identity --profile default --region ap-southeast-2
 # expect account 016365604217
 
-bash scripts/package_lambda.sh
-cd infra/terraform
-../../.tools/terraform init
-../../.tools/terraform apply -auto-approve
+# Provider uses exported env credentials (no named-profile pin), so this
+# works from Docker without mounting ~/.aws:
+eval "$(aws configure export-credentials --profile default --format env)"
+docker run --rm \
+  -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_SESSION_TOKEN \
+  -e AWS_DEFAULT_REGION=ap-southeast-2 \
+  -v "$PWD/infra":/infra \
+  -w /infra/terraform \
+  hashicorp/terraform:1.15.9 \
+  apply -input=false -auto-approve -var='enable_rds=false'
 ```
 
-Default `enable_rds = false`. Set it to `true` only if you accept a small RDS bill. Then set `S3_BUCKET` and `REPLAY_MODE=kinesis` in `.env`.
+Default `enable_rds = false`. Set it to `true` only if you accept a small RDS bill. Then set `S3_BUCKET=specimenflow-raw-016365604217` and `REPLAY_MODE=kinesis` in `.env`.
+
+Limited live check (50 events onto Kinesis, Lambda JSONL, consume):
+
+```bash
+bash scripts/aws_live_path.sh
+```
 
 Never commit `.env`, Terraform state, or MIMIC extracts.

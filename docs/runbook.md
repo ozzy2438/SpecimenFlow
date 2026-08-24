@@ -20,6 +20,12 @@ Airflow DAG `specimenflow_lab_ops` wraps the same steps (`max_active_runs=1`, ev
 
 Lambda writes accepted JSONL to `s3://$S3_BUCKET/stream/lab-events/` and rejects to `quarantine/lab-events/`. Then run `specimenflow consume`, which loads those objects into `raw.stream_lab_events` (idempotent on `s3_key` via `ops.s3_object_ingest`). CloudWatch namespace: `SpecimenFlow`.
 
+Limited live check (50 events) after `aws login`:
+
+```bash
+bash scripts/aws_live_path.sh
+```
+
 ## Quarantine
 
 ```sql

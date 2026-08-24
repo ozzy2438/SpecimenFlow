@@ -17,8 +17,10 @@ terraform {
 }
 
 provider "aws" {
-  region  = var.aws_region
-  profile = var.aws_profile
+  # Named profiles are picked up from AWS_PROFILE / ~/.aws automatically.
+  # Do not set `profile` here: it breaks Docker applies that use exported
+  # AWS_ACCESS_KEY_ID credentials without a mounted ~/.aws directory.
+  region = var.aws_region
 }
 
 data "aws_caller_identity" "current" {}

@@ -4,8 +4,9 @@ variable "aws_region" {
 }
 
 variable "aws_profile" {
-  type    = string
-  default = "default"
+  type        = string
+  default     = ""
+  description = "Unused by the provider (kept for CLI docs). Set AWS_PROFILE in the environment instead."
 }
 
 variable "project_name" {
