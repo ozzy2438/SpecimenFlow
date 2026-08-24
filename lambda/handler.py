@@ -1,8 +1,4 @@
-"""Kinesis → S3 stream landing. Validates payloads; quarantines malformed records.
-
-Canonical copy lives at infra/lambda/kinesis_to_s3/handler.py (Terraform zip source).
-Keep this file identical so lambda/Dockerfile and scripts/package_lambda.sh stay in sync.
-"""
+"""Kinesis → S3 stream landing. Validates payloads; quarantines malformed records."""
 
 from __future__ import annotations
 

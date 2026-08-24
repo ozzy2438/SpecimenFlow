@@ -109,3 +109,10 @@ def test_lambda_requires_business_keys(monkeypatch, missing):
     result = mod.handler(_kinesis_event([payload]), type("C", (), {"aws_request_id": "req-3"})())
     assert result["rejected"] == 1
     assert result["written"] == 0
+
+
+def test_lambda_package_matches_terraform_source():
+    root = Path(__file__).resolve().parents[1]
+    packaged = (root / "lambda" / "handler.py").read_text()
+    terraform = (root / "infra" / "lambda" / "kinesis_to_s3" / "handler.py").read_text()
+    assert packaged == terraform
