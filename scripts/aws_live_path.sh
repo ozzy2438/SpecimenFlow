@@ -74,3 +74,39 @@ PGPASSWORD="${POSTGRES_PASSWORD:-specimenflow}" psql \
   -d "${POSTGRES_DB:-warehouse}" \
   -c "SELECT s3_key, row_count, ingested_at FROM ops.s3_object_ingest ORDER BY ingested_at DESC LIMIT 20;" \
   | tee evidence/aws/s3_object_ingest.txt
+
+echo "== kinesis + lambda evidence =="
+aws kinesis describe-stream-summary --stream-name "$KINESIS_STREAM" --region "$AWS_REGION" \
+  | tee evidence/aws/kinesis_describe.json
+aws logs tail "/aws/lambda/specimenflow-kinesis-to-s3" --since 15m --region "$AWS_REGION" \
+  | tee evidence/aws/lambda_logs.txt || true
+aws cloudwatch get-metric-data --region "$AWS_REGION" --cli-input-json "$(cat <<JSON
+{
+  "StartTime": "$(date -u -v-20M +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -d '20 minutes ago' +%Y-%m-%dT%H:%M:%SZ)",
+  "EndTime": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "MetricDataQueries": [
+    {
+      "Id": "accepted",
+      "MetricStat": {
+        "Metric": {"Namespace": "SpecimenFlow", "MetricName": "LabEventsAccepted"},
+        "Period": 60,
+        "Stat": "Sum"
+      }
+    }
+  ]
+}
+JSON
+)" | tee evidence/aws/cloudwatch_labevents.json || true
+
+echo "== ecr push (best effort; macOS keychain may block docker login) =="
+ECR_URI="016365604217.dkr.ecr.${AWS_REGION}.amazonaws.com/specimenflow-pipeline"
+if docker image inspect specimenflow-pipeline:local >/dev/null 2>&1; then
+  {
+    aws ecr get-login-password --region "$AWS_REGION" \
+      | docker login --username AWS --password-stdin "016365604217.dkr.ecr.${AWS_REGION}.amazonaws.com" \
+      && docker tag specimenflow-pipeline:local "${ECR_URI}:live" \
+      && docker push "${ECR_URI}:live"
+  } | tee evidence/aws/ecr_push.txt || echo "ecr_push_skipped" | tee -a evidence/aws/ecr_push.txt
+else
+  echo "local pipeline image missing; skip ECR push" | tee evidence/aws/ecr_push.txt
+fi

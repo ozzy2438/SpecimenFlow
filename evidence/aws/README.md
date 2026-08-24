@@ -2,19 +2,15 @@
 
 Captured 2026-08-24 during `terraform apply` with profile `default` in **ap-southeast-2**.
 
-A later `aws s3 cp` / Kinesis `PutRecords` failed because the AWS IAM Identity Center / `aws login` grant expired (`CreateOAuth2Token` / `INVALID_REQUEST`). A subsequent `aws login --profile default` opened the console authorize URL but the pending authorization expired before the browser callback completed (session cannot complete an interactive AWS console login). Re-run `aws login` in a terminal you can use, then:
+A later `aws s3 cp` / Kinesis `PutRecords` failed because the `aws login` grant expired (`CreateOAuth2Token` / `INVALID_REQUEST`). Use **cross-device** login so the confirmation page works off this Mac too:
 
 ```bash
-export S3_BUCKET=specimenflow-raw-016365604217 AWS_REGION=ap-southeast-2
-export REPLAY_MODE=kinesis REPLAY_LIMIT=50
-specimenflow land --source demo
-specimenflow replay
-# wait for Lambda
-aws s3 ls s3://$S3_BUCKET/stream/lab-events/ --recursive
-specimenflow consume
+aws login --remote --profile default --region ap-southeast-2
+# sign in, then paste the authorization code the browser shows
+bash scripts/aws_live_path.sh
 ```
 
-Terraform now also defines `specimenflow-pipeline` IAM role (least privilege for land/put/get) and denies non-TLS S3 access. Apply after `aws login` to attach those resources.
+That script lands MIMIC-IV Demo gzip to `s3://$S3_BUCKET/raw/`, replays 50 events onto Kinesis, waits for Lambda JSONL under `stream/lab-events/`, consumes into the warehouse, and records Kinesis / CloudWatch / Lambda log evidence. Terraform also defines the `specimenflow-pipeline` IAM role (least privilege) and a TLS-only bucket policy; the script applies those when `APPLY_TERRAFORM=1`.
 
 ## Resources (from terraform output)
 
