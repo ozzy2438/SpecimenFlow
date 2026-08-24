@@ -23,6 +23,9 @@ Lambda writes accepted JSONL to `s3://$S3_BUCKET/stream/lab-events/` and rejects
 Limited live check (50 events) after `aws login`:
 
 ```bash
+bash scripts/aws_login.sh
+# click the existing console session, wait until STS works
+aws sts get-caller-identity --profile default --region ap-southeast-2
 bash scripts/aws_live_path.sh
 ```
 

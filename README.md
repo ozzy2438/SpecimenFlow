@@ -144,7 +144,7 @@ SQL `EXPLAIN ANALYZE` before/after a covering index: **79.5 ms seq scan → 63.3
 ## AWS
 
 ```bash
-aws login --profile default --region ap-southeast-2
+bash scripts/aws_login.sh   # click the existing console session, then wait
 aws sts get-caller-identity --profile default --region ap-southeast-2
 eval "$(aws configure export-credentials --profile default --format env)"
 docker run --rm \

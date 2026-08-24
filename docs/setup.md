@@ -57,8 +57,10 @@ specimenflow verify-dashboards   # executes every catalog query against the ware
 
 ## AWS (optional, real services)
 
+`aws login` opens a **session picker**. Click the existing console session for account `016365604217`. Same-device login then returns to `127.0.0.1` and finishes on its own. If you use `--remote`, paste the full displayed blob (it starts with `Y29kZT1`) — do not base64-decode it.
+
 ```bash
-aws login --profile default --region ap-southeast-2
+bash scripts/aws_login.sh
 aws sts get-caller-identity --profile default --region ap-southeast-2
 # expect account 016365604217
 

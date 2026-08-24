@@ -27,14 +27,17 @@ export AWS_DEFAULT_REGION="$AWS_REGION"
 
 if [[ "$APPLY_TERRAFORM" == "1" ]]; then
   echo "== terraform apply (enable_rds=false; attaches pipeline IAM + TLS bucket policy) =="
-  docker run --rm \
+  if ! docker run --rm \
     -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_SESSION_TOKEN \
     -e AWS_DEFAULT_REGION="$AWS_REGION" \
     -v "$PWD/infra":/infra \
     -w /infra/terraform \
     hashicorp/terraform:1.15.9 \
     apply -input=false -auto-approve -var='enable_rds=false' \
-    | tee evidence/aws/terraform_iam_apply.txt
+    | tee evidence/aws/terraform_iam_apply.txt; then
+    echo "terraform apply failed; continuing ingest against existing resources" \
+      | tee -a evidence/aws/terraform_iam_apply.txt
+  fi
 fi
 
 echo "== land =="
