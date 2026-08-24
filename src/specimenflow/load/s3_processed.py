@@ -4,19 +4,19 @@ from __future__ import annotations
 
 from typing import Any
 
-import boto3
 from botocore.exceptions import ClientError
 from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
 
-from specimenflow.config import Settings, get_settings
+from specimenflow.config import Settings
 from specimenflow.logging import get_logger
 
 log = get_logger("specimenflow.s3")
 
 
 def session(settings: Settings | None = None):
-    cfg = settings or get_settings()
-    return boto3.Session(profile_name=cfg.aws_profile or None, region_name=cfg.aws_region)
+    from specimenflow.aws import boto3_session
+
+    return boto3_session(settings)
 
 
 @retry(

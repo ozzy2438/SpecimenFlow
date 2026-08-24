@@ -7,11 +7,11 @@ import time
 import uuid
 from datetime import UTC, datetime
 
-import boto3
 import psycopg
 from psycopg.types.json import Json
 from tenacity import retry, stop_after_attempt, wait_exponential_jitter
 
+from specimenflow.aws import boto3_session
 from specimenflow.config import Settings, get_settings
 from specimenflow.logging import get_logger
 from specimenflow.replay.events import build_event
@@ -105,9 +105,7 @@ def _replay_local(conn: psycopg.Connection, payloads: list[dict]) -> int:
 
 
 def _replay_kinesis(settings: Settings, payloads: list[dict]) -> int:
-    session = boto3.Session(
-        profile_name=settings.aws_profile or None, region_name=settings.aws_region
-    )
+    session = boto3_session(settings)
     client = session.client("kinesis", region_name=settings.aws_region)
     batch: list[dict] = []
     sent = 0

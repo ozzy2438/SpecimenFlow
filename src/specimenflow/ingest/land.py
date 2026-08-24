@@ -6,9 +6,9 @@ import hashlib
 from datetime import UTC, datetime
 from pathlib import Path
 
-import boto3
 from tenacity import retry, stop_after_attempt, wait_exponential_jitter
 
+from specimenflow.aws import boto3_session
 from specimenflow.config import Settings, get_settings
 from specimenflow.logging import get_logger
 
@@ -16,8 +16,7 @@ log = get_logger(__name__)
 
 
 def _s3_client(settings: Settings):
-    session = boto3.Session(profile_name=settings.aws_profile or None, region_name=settings.aws_region)
-    return session.client("s3", region_name=settings.aws_region)
+    return boto3_session(settings).client("s3", region_name=settings.aws_region)
 
 
 def sha256_file(path: Path) -> str:

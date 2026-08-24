@@ -50,6 +50,70 @@ def test_jsonl_ingest_is_idempotent_and_quarantines(loaded_raw, conn):
         assert cur.fetchone()[0] >= 1
 
 
+def test_lambda_jsonl_roundtrip_preserves_clocks(loaded_raw, conn, monkeypatch):
+    """Kinesis payload → Lambda handler JSONL → warehouse; clinical clocks stay intact."""
+    import base64
+    import importlib.util
+    from pathlib import Path
+    from unittest.mock import MagicMock, patch
+
+    handler_path = Path(__file__).resolve().parents[1] / "infra" / "lambda" / "kinesis_to_s3" / "handler.py"
+    payload = {
+        "labevent_id": 3,
+        "subject_id": 10000032,
+        "hadm_id": 20000001,
+        "specimen_id": 3003,
+        "itemid": 50868,
+        "charttime": "2180-03-01T07:15:00",
+        "storetime": "2180-03-01T07:22:00",
+        "source_event_time": "2180-03-01T07:15:00",
+        "replay_event_time": "2026-08-24T10:00:00+00:00",
+        "priority": "STAT",
+    }
+    monkeypatch.setenv("S3_BUCKET", "specimenflow-test")
+    mock_s3 = MagicMock()
+    mock_cw = MagicMock()
+
+    def fake_client(service, *args, **kwargs):
+        return mock_s3 if service == "s3" else mock_cw
+
+    with patch("boto3.client", side_effect=fake_client):
+        spec = importlib.util.spec_from_file_location("kinesis_to_s3_handler", handler_path)
+        assert spec and spec.loader
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        event = {
+            "Records": [
+                {
+                    "kinesis": {
+                        "data": base64.b64encode(json.dumps(payload).encode()).decode(),
+                        "partitionKey": "3003",
+                        "sequenceNumber": "9",
+                    }
+                }
+            ]
+        }
+        result = mod.handler(event, type("C", (), {"aws_request_id": "req-roundtrip"})())
+    assert result["written"] == 1
+    body = mock_s3.put_object.call_args.kwargs["Body"]
+    key = mock_s3.put_object.call_args.kwargs["Key"]
+    assert key.startswith("stream/lab-events/")
+    stats = ingest_jsonl_object(conn, loaded_raw, key, body)
+    conn.commit()
+    assert stats["upserted"] == 1
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT source_event_time, replay_event_time
+            FROM raw.stream_lab_events
+            WHERE labevent_id = 3
+            """
+        )
+        source_event_time, replay_event_time = cur.fetchone()
+    assert str(source_event_time).startswith("2180-03-01")
+    assert str(replay_event_time).startswith("2026-08-24")
+
+
 def test_jsonl_does_not_rewrite_source_event_time(loaded_raw, conn):
     payload = {
         "labevent_id": 2,
