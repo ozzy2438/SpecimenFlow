@@ -1,4 +1,4 @@
-# CI — lint, unit+integration tests, dbt parse/run/test on fixtures, Docker build.
+# CI — lint, unit+integration tests, dbt parse/run/test on fixtures, Docker build, Terraform validate.
 
 name: ci
 
@@ -69,3 +69,23 @@ jobs:
         run: docker build -t specimenflow-pipeline:${{ github.sha }} .
       - name: Build Airflow image
         run: docker build -f Dockerfile.airflow -t specimenflow-airflow:${{ github.sha }} .
+
+  terraform-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.15.9"
+          terraform_wrapper: false
+      - name: fmt and validate
+        working-directory: infra/terraform
+        env:
+          # Provider init does not call AWS; dummy keys keep the SDK quiet.
+          AWS_ACCESS_KEY_ID: "AKIAIOSFODNN7EXAMPLE"
+          AWS_SECRET_ACCESS_KEY: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+          AWS_DEFAULT_REGION: ap-southeast-2
+        run: |
+          terraform fmt -check
+          terraform init -backend=false -input=false
+          terraform validate

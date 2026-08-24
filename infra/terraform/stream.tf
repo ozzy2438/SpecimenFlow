@@ -1,6 +1,6 @@
 resource "aws_kinesis_stream" "lab_events" {
-  name            = "${var.project_name}-lab-events"
-  shard_count     = 1
+  name             = "${var.project_name}-lab-events"
+  shard_count      = 1
   retention_period = 24
   stream_mode_details {
     stream_mode = "PROVISIONED"
@@ -43,9 +43,9 @@ resource "aws_iam_role_policy" "lambda_kinesis" {
         Resource = aws_kinesis_stream.lab_events.arn
       },
       {
-        Sid      = "S3Write"
-        Effect   = "Allow"
-        Action   = ["s3:PutObject", "s3:AbortMultipartUpload"]
+        Sid    = "S3Write"
+        Effect = "Allow"
+        Action = ["s3:PutObject", "s3:AbortMultipartUpload"]
         Resource = [
           "${aws_s3_bucket.raw.arn}/stream/*",
           "${aws_s3_bucket.raw.arn}/quarantine/*",
@@ -98,9 +98,9 @@ resource "aws_lambda_function" "kinesis_to_s3" {
   memory_size      = 256
   environment {
     variables = {
-      S3_BUCKET          = aws_s3_bucket.raw.bucket
-      S3_PREFIX          = "stream/lab-events/"
-      QUARANTINE_PREFIX  = "quarantine/lab-events/"
+      S3_BUCKET         = aws_s3_bucket.raw.bucket
+      S3_PREFIX         = "stream/lab-events/"
+      QUARANTINE_PREFIX = "quarantine/lab-events/"
     }
   }
   depends_on = [aws_cloudwatch_log_group.lambda]
