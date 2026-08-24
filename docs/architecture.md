@@ -10,13 +10,14 @@ flowchart LR
 
   subgraph land [Immutable landing]
     Disk["data/raw/"]
-    S3["S3 raw/<br/>ap-southeast-2"]
+    S3raw["S3 raw/"]
   end
 
   subgraph replay [Near-real-time replay]
     Kinesis["Kinesis lab-events"]
     Lambda["Lambda ingest"]
     Inbox["raw.stream_inbox"]
+    S3stream["S3 stream/ + quarantine/"]
   end
 
   subgraph warehouse [PostgreSQL warehouse]
@@ -33,14 +34,15 @@ flowchart LR
   end
 
   MIMIC --> Disk
-  MIMIC --> S3
+  MIMIC --> S3raw
   Disk --> Raw
-  S3 --> Raw
+  S3raw --> Raw
   Raw --> Kinesis
   Raw --> Inbox
   Kinesis --> Lambda
-  Lambda --> S3
+  Lambda --> S3stream
   Inbox --> Stream
+  S3stream --> Stream
   Stream --> Quarantine
   Stream --> Latency
   Stream --> Dbt
@@ -64,7 +66,7 @@ flowchart LR
 | Concern | Local (Docker Compose) | AWS `ap-southeast-2` |
 | --- | --- | --- |
 | Raw landing | `data/raw/` | S3 bucket (versioned, encrypted, no public access) |
-| Replay transport | `raw.stream_inbox` | Kinesis (1 shard) → Lambda → S3 `stream/` |
+| Replay transport | `raw.stream_inbox` then `specimenflow consume` | Kinesis (1 shard) → Lambda → S3 `stream/lab-events/` → `specimenflow consume` |
 | Warehouse | Postgres 16 in Compose | Same image locally. Optional `db.t4g.micro` RDS (`enable_rds=true`) |
 | Orchestration | Airflow LocalExecutor | Same DAGs; they call the Python package |
 | Serving | Metabase | Same; points at the warehouse |

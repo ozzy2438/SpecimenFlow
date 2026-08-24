@@ -218,3 +218,15 @@ CREATE INDEX IF NOT EXISTS stream_lab_events_priority_item_idx
 
 CREATE INDEX IF NOT EXISTS event_latency_replay_idx
     ON ops.event_latency (replay_event_time);
+
+-- Idempotent ingest of Lambda JSONL objects from S3 stream/quarantine prefixes
+CREATE TABLE IF NOT EXISTS ops.s3_object_ingest (
+    s3_key          TEXT PRIMARY KEY,
+    source          TEXT NOT NULL DEFAULT 'stream',
+    etag            TEXT,
+    row_count       BIGINT NOT NULL DEFAULT 0,
+    upserted        BIGINT NOT NULL DEFAULT 0,
+    quarantined     BIGINT NOT NULL DEFAULT 0,
+    run_id          UUID REFERENCES ops.ingest_run (run_id),
+    processed_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);

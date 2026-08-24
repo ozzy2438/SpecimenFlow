@@ -11,6 +11,7 @@ from typing import Any
 import psycopg
 from psycopg.types.json import Json
 
+from specimenflow.config import Settings, get_settings
 from specimenflow.logging import get_logger
 from specimenflow.replay.events import payload_hash
 
@@ -174,6 +175,130 @@ def process_payload(
             row,
         )
     return "upserted"
+
+
+def parse_jsonl(body: bytes | str) -> list[dict[str, Any]]:
+    text = body.decode("utf-8") if isinstance(body, (bytes, bytearray)) else body
+    rows: list[dict[str, Any]] = []
+    for line in text.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        rows.append(json.loads(line))
+    return rows
+
+
+def ingest_jsonl_object(
+    conn: psycopg.Connection,
+    run_id: uuid.UUID,
+    object_key: str,
+    body: bytes | str,
+    *,
+    quarantine_only: bool = False,
+) -> dict[str, int]:
+    """Load one Lambda JSONL object. Re-processing the same s3_key is a no-op."""
+    stats = {"upserted": 0, "quarantined": 0, "errors": 0, "skipped": 0, "rows": 0}
+    with conn.cursor() as cur:
+        cur.execute("SELECT 1 FROM ops.s3_object_ingest WHERE s3_key = %s", (object_key,))
+        if cur.fetchone():
+            stats["skipped"] = 1
+            return stats
+    payloads = parse_jsonl(body)
+    stats["rows"] = len(payloads)
+    for payload in payloads:
+        if not isinstance(payload, dict):
+            quarantine(conn, run_id, {"raw": payload}, "critical", "malformed_json", "jsonl row is not an object")
+            stats["quarantined"] += 1
+            continue
+        if quarantine_only or payload.get("quarantine_reason"):
+            reason = str(payload.get("quarantine_reason") or "s3_quarantine")
+            quarantine(conn, run_id, payload, "critical", reason, f"s3://{object_key}")
+            stats["quarantined"] += 1
+            continue
+        try:
+            result = process_payload(conn, payload, run_id)
+            stats[result] = stats.get(result, 0) + 1
+        except Exception as exc:  # noqa: BLE001
+            stats["errors"] += 1
+            quarantine(conn, run_id, payload, "critical", "consumer_exception", str(exc))
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            INSERT INTO ops.s3_object_ingest (
+                s3_key, source, row_count, upserted, quarantined, run_id
+            )
+            VALUES (%s, %s, %s, %s, %s, %s)
+            ON CONFLICT (s3_key) DO NOTHING
+            """,
+            (
+                object_key,
+                "quarantine" if quarantine_only else "stream",
+                stats["rows"],
+                stats["upserted"],
+                stats["quarantined"],
+                str(run_id),
+            ),
+        )
+    return stats
+
+
+def consume_s3(
+    conn: psycopg.Connection,
+    run_id: uuid.UUID,
+    settings: Settings | None = None,
+) -> dict[str, int]:
+    """Pull Lambda-written JSONL from S3 into the warehouse. Requires S3_BUCKET."""
+    from specimenflow.load.s3_processed import get_object_bytes, list_keys, session
+
+    cfg = settings or get_settings()
+    totals = {"objects": 0, "upserted": 0, "quarantined": 0, "skipped": 0, "errors": 0, "rows": 0}
+    if not cfg.s3_bucket:
+        return totals
+    try:
+        s3 = session(cfg).client("s3")
+        prefixes = (
+            (cfg.s3_stream_prefix, False),
+            (cfg.s3_quarantine_prefix, True),
+        )
+        for prefix, quarantine_only in prefixes:
+            for key in list_keys(s3, cfg.s3_bucket, prefix):
+                if not (key.endswith(".jsonl") or key.endswith(".json")):
+                    continue
+                body = get_object_bytes(s3, cfg.s3_bucket, key)
+                part = ingest_jsonl_object(
+                    conn, run_id, key, body, quarantine_only=quarantine_only
+                )
+                totals["objects"] += 1
+                for field in ("upserted", "quarantined", "skipped", "errors", "rows"):
+                    totals[field] += part.get(field, 0)
+                conn.commit()
+    except Exception as exc:  # noqa: BLE001
+        log.error("consume_s3_failed", extra={"error": str(exc)})
+        if cfg.replay_mode == "kinesis":
+            raise
+        totals["errors"] += 1
+        return totals
+    log.info("consume_s3_done", extra=totals)
+    return totals
+
+
+def consume_stream(
+    conn: psycopg.Connection,
+    run_id: uuid.UUID,
+    settings: Settings | None = None,
+) -> dict[str, Any]:
+    """Local inbox plus optional S3 stream prefix (Kinesis → Lambda → S3)."""
+    inbox = consume_inbox(conn, run_id)
+    s3_stats = consume_s3(conn, run_id, settings)
+    combined = {
+        "upserted": inbox.get("upserted", 0) + s3_stats.get("upserted", 0),
+        "quarantined": inbox.get("quarantined", 0) + s3_stats.get("quarantined", 0),
+        "errors": inbox.get("errors", 0) + s3_stats.get("errors", 0),
+        "inbox": inbox,
+        "s3": s3_stats,
+    }
+    log.info("consume_stream_done", extra={"upserted": combined["upserted"], "s3_objects": s3_stats.get("objects")})
+    return combined
 
 
 def consume_inbox(conn: psycopg.Connection, run_id: uuid.UUID, batch_size: int = 500) -> dict[str, int]:

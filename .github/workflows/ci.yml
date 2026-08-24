@@ -4,8 +4,9 @@ name: ci
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, "cursor/**"]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   lint-test-dbt:
@@ -53,6 +54,10 @@ jobs:
         run: pytest tests -m integration
       - name: dbt tests
         run: dbt test --project-dir transform
+      - name: Dashboard SQL catalog
+        run: |
+          specimenflow setup-metabase --catalog-only
+          specimenflow verify-dashboards
 
   docker-build:
     runs-on: ubuntu-latest

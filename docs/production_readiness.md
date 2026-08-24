@@ -55,7 +55,8 @@ Source: `evidence/latest.md` — MIMIC-IV Demo v2.2, 107,727 lab events, duplica
 | Reconciliation explainable | true | true |
 | Unexplained rows | 0 | 0 |
 | Critical DQ in marts | 0 | 0 |
-| P95 event → dashboard | < 300 s | 103.9 s |
-| Dashboard TAT query | < 3 s | 39.0 ms |
+| P95 event → dashboard | < 300 s | 239.6 s |
+| Dashboard TAT query | < 3 s | 26.2 ms |
+| Live / DQ / health queries | < 3 s | 0.7 / 0.4 / 0.3 ms |
 | Unexplained loss after retry | 0 | 0 |
 

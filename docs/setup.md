@@ -43,7 +43,12 @@ specimenflow setup-metabase
 - Airflow: http://localhost:8080 — `airflow` / `airflow`
 - Metabase: http://localhost:3000 — `admin@specimenflow.local` / `SpecimenFlowAdmin1`
 
-Dashboard SQL is also stored in `analytics/metabase/` so the four dashboards can be recreated without clicking through the UI.
+Dashboard SQL is stored in `analytics/metabase/dashboards.json` (full serialization) and `native_questions.json`. Recreate boards with `specimenflow setup-metabase`, or export the catalog without a running UI:
+
+```bash
+specimenflow setup-metabase --catalog-only
+specimenflow verify-dashboards   # executes every catalog query against the warehouse
+```
 
 ## AWS (optional, real services)
 

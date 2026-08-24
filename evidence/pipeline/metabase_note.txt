@@ -1,0 +1,8 @@
+Metabase Community Edition image pull may fail when the Docker credential helper cannot unlock the macOS keychain (no UI in this agent).
+
+Reproducible dashboards:
+
+- `analytics/metabase/dashboards.json` — full serialization (SQL + layout) for all four boards
+- `analytics/metabase/native_questions.json` — native SQL catalog
+- `evidence/metabase/query_verification.json` — every catalog query executed against Postgres (11/11 ok on fixtures)
+- `src/specimenflow/metabase_setup.py` — API bootstrap once Metabase is running (`specimenflow setup-metabase`)

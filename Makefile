@@ -3,7 +3,7 @@ export DBT_PROFILES_DIR := $(CURDIR)/transform
 export PYTHONPATH := $(CURDIR)/src
 COMPOSE := docker compose
 
-.PHONY: help venv install up down logs bootstrap lint test dbt-build evidence sql-opt docker-build terraform-init
+.PHONY: help venv install up down logs bootstrap lint test dbt-build evidence catalog sql-opt docker-build terraform-init
 
 help:
 	@echo "SpecimenFlow targets: venv install up down bootstrap test evidence docker-build"
@@ -52,6 +52,10 @@ dbt-build:
 
 evidence:
 	.venv/bin/specimenflow evidence --source demo
+
+catalog:
+	.venv/bin/specimenflow setup-metabase --catalog-only
+	.venv/bin/specimenflow verify-dashboards
 
 sql-opt:
 	.venv/bin/specimenflow optimize-sql

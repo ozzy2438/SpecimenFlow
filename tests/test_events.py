@@ -1,6 +1,6 @@
 """Pure unit tests — no warehouse required."""
 
-from specimenflow.replay.consumer import validate_payload
+from specimenflow.replay.consumer import parse_jsonl, validate_payload
 from specimenflow.replay.events import build_event, payload_hash
 
 
@@ -45,3 +45,8 @@ def test_malformed_timestamp_is_critical():
         }
     )
     assert any(code == "malformed_timestamp" for _, code, _ in issues)
+
+
+def test_parse_jsonl_skips_blank_lines():
+    rows = parse_jsonl('{"labevent_id": 1}\n\n{"labevent_id": 2}\n')
+    assert [r["labevent_id"] for r in rows] == [1, 2]

@@ -34,3 +34,7 @@ output "aws_region" {
 output "account_id" {
   value = local.account_id
 }
+
+output "pipeline_role_arn" {
+  value = aws_iam_role.pipeline.arn
+}

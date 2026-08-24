@@ -16,7 +16,7 @@ from specimenflow.ingest.download import download_demo
 from specimenflow.ingest.land import land_files
 from specimenflow.logging import configure_logging, get_logger
 from specimenflow.paths import source_dir
-from specimenflow.replay.consumer import consume_inbox, mark_marts_available
+from specimenflow.replay.consumer import consume_stream, mark_marts_available
 from specimenflow.replay.producer import replay_labevents
 
 log = get_logger("specimenflow.cli")
@@ -103,8 +103,8 @@ def cmd_consume(_args: argparse.Namespace) -> int:
     with connection() as conn:
         apply_ddl(conn)
         run_id = _ensure_run(conn, "consume", "inbox")
-        stats = consume_inbox(conn, run_id)
-        _finish_run(conn, run_id, "success", json.dumps(stats))
+        stats = consume_stream(conn, run_id)
+        _finish_run(conn, run_id, "success", json.dumps(stats, default=str))
     print(json.dumps({"run_id": str(run_id), **stats}))
     return 0
 
@@ -130,7 +130,7 @@ def cmd_run_all(args: argparse.Namespace) -> int:
             land_files(src, settings)
             counts = load_raw_dir(conn, src, run_id)
             emitted = replay_labevents(conn, run_id, settings)
-            stats = consume_inbox(conn, run_id)
+            stats = consume_stream(conn, run_id, settings)
             conn.commit()
         except Exception as exc:
             _finish_run(conn, run_id, "failed", str(exc))
@@ -180,11 +180,24 @@ def cmd_optimize_sql(_args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_setup_metabase(_args: argparse.Namespace) -> int:
-    from specimenflow.metabase_setup import setup_metabase
+def cmd_setup_metabase(args: argparse.Namespace) -> int:
+    from specimenflow.metabase_setup import export_dashboard_catalog, setup_metabase
 
+    catalog = export_dashboard_catalog()
+    if getattr(args, "catalog_only", False):
+        print(json.dumps({"catalog": str(catalog)}))
+        return 0
     print(json.dumps(setup_metabase(), indent=2, default=str))
     return 0
+
+
+def cmd_verify_dashboards(_args: argparse.Namespace) -> int:
+    from specimenflow.metabase_setup import export_dashboard_catalog, verify_dashboard_sql
+
+    export_dashboard_catalog()
+    summary = verify_dashboard_sql()
+    print(json.dumps(summary, indent=2, default=str))
+    return 0 if summary.get("ok") else 1
 
 
 def cmd_dbt(args: argparse.Namespace) -> int:
@@ -223,7 +236,11 @@ def build_parser() -> argparse.ArgumentParser:
     evidence.set_defaults(func=cmd_evidence)
 
     sub.add_parser("optimize-sql").set_defaults(func=cmd_optimize_sql)
-    sub.add_parser("setup-metabase").set_defaults(func=cmd_setup_metabase)
+    mb = sub.add_parser("setup-metabase")
+    mb.add_argument("--catalog-only", action="store_true")
+    mb.set_defaults(func=cmd_setup_metabase)
+
+    sub.add_parser("verify-dashboards").set_defaults(func=cmd_verify_dashboards)
 
     dbt = sub.add_parser("dbt")
     dbt.add_argument("dbt_command")

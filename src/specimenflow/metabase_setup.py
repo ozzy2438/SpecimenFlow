@@ -145,6 +145,7 @@ def _wait_health(base: str) -> None:
 
 
 def setup_metabase() -> dict:
+    export_dashboard_catalog()
     cfg = get_settings()
     base = cfg.metabase_url.rstrip("/")
     _wait_health(base)
@@ -281,3 +282,100 @@ def _add_card_to_dashboard(session: httpx.Client, dashboard_id: int, card_id: in
     )
     # Metabase versions differ; ignore add errors if the card is already present.
     time.sleep(0.05)
+
+
+def export_dashboard_catalog() -> Path:
+    """Write reproducible dashboard definitions (SQL + layout). Does not need Metabase running."""
+    dashboards: dict[str, dict] = {}
+    descriptions = {
+        "Live Laboratory Operations": "STAT/routine workload, SLA-at-risk, and in-window volume.",
+        "Turnaround & Bottleneck Analysis": "P50/P90/P95 TAT and SLA breaches by test.",
+        "Data Quality Control Centre": "Rejected records, reconciliation, critical DQ in marts.",
+        "Operational Self-Service Analytics": "Pipeline freshness, test volume, TAT mart for analysts.",
+    }
+    for spec in QUESTIONS:
+        board = dashboards.setdefault(
+            spec["dashboard"],
+            {
+                "name": spec["dashboard"],
+                "description": descriptions.get(spec["dashboard"], ""),
+                "cards": [],
+            },
+        )
+        row = len(board["cards"]) * 6
+        board["cards"].append(
+            {
+                "name": spec["name"],
+                "display": spec["display"],
+                "sql": spec["sql"].strip(),
+                "sizeX": 24 if spec["display"] == "table" else 12,
+                "sizeY": 6,
+                "col": 0 if spec["display"] != "pie" else 12,
+                "row": row,
+            }
+        )
+    payload = {
+        "collection": "SpecimenFlow",
+        "version": 1,
+        "exported_at": None,
+        "dashboards": list(dashboards.values()),
+        "questions": [
+            {"name": q["name"], "dashboard": q["dashboard"], "display": q["display"], "sql": q["sql"].strip()}
+            for q in QUESTIONS
+        ],
+    }
+    from datetime import UTC, datetime
+
+    payload["exported_at"] = datetime.now(UTC).isoformat()
+    EXPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    EXPORT_PATH.write_text(json.dumps(payload, indent=2))
+    questions_path = EXPORT_PATH.parent / "native_questions.json"
+    questions_path.write_text(json.dumps(payload["questions"], indent=2))
+    log.info("metabase_catalog_written", extra={"path": str(EXPORT_PATH), "dashboards": list(dashboards)})
+    return EXPORT_PATH
+
+
+def verify_dashboard_sql(conn=None) -> dict:
+    """Execute every catalog query against the warehouse. Records timings; does not invent metrics."""
+    from specimenflow.db import connection as db_connection
+
+    results = []
+    owns = conn is None
+    ctx = db_connection() if owns else None
+    try:
+        used = ctx.__enter__() if ctx else conn
+        for spec in QUESTIONS:
+            sql = spec["sql"].strip()
+            t0 = time.perf_counter()
+            entry: dict = {"name": spec["name"], "dashboard": spec["dashboard"], "sql": sql}
+            try:
+                with used.cursor() as cur:
+                    cur.execute(sql)
+                    rows = cur.fetchall()
+                    cols = [d.name for d in cur.description]
+                entry["ok"] = True
+                entry["elapsed_ms"] = round((time.perf_counter() - t0) * 1000, 3)
+                entry["row_count"] = len(rows)
+                entry["columns"] = cols
+            except Exception as exc:  # noqa: BLE001
+                used.rollback()
+                entry["ok"] = False
+                entry["error"] = str(exc)
+                entry["elapsed_ms"] = None
+            results.append(entry)
+    finally:
+        if ctx is not None:
+            ctx.__exit__(None, None, None)
+    summary = {
+        "ok": all(r.get("ok") for r in results),
+        "query_count": len(results),
+        "failed": [r["name"] for r in results if not r.get("ok")],
+        "queries": results,
+    }
+    out = EXPORT_PATH.parent / "query_verification.json"
+    out.write_text(json.dumps(summary, indent=2, default=str))
+    evidence = ROOT / "evidence" / "metabase" / "query_verification.json"
+    evidence.parent.mkdir(parents=True, exist_ok=True)
+    evidence.write_text(json.dumps(summary, indent=2, default=str))
+    return summary
+

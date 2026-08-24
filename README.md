@@ -133,11 +133,13 @@ Secrets stay in environment variables or AWS Secrets Manager. IAM for Lambda is 
 | Unexplained source→warehouse rows | 0 | 0 |
 | Reconciliation explainable | true | true |
 | Critical DQ in marts | 0 | 0 |
-| P95 event → dashboard | 103.9 s | < 300 s |
-| TAT dashboard query | 39.0 ms | < 3 s |
-| Live / DQ / health queries | 0.6 / 0.3 / 0.3 ms | < 3 s |
+| P95 event → dashboard | **239.6 s** | < 300 s |
+| TAT dashboard query | **26.2 ms** | < 3 s |
+| Live / DQ / health queries | **0.7 / 0.4 / 0.3 ms** | < 3 s |
+| Restart/retry unexplained loss | **0** (second consume empty) | 0 |
+| dbt tests | **29/29 pass** | all pass |
 
-SQL `EXPLAIN ANALYZE` before/after: `evidence/sql/README.md` (382.8 ms seq scan → 235.1 ms index-only scan).
+SQL `EXPLAIN ANALYZE` before/after a covering index: **79.5 ms seq scan → 63.3 ms index-only scan**. See [`evidence/sql/README.md`](evidence/sql/README.md).
 
 ## AWS
 
@@ -151,7 +153,7 @@ terraform apply    # creates S3, Kinesis, Lambda, Secrets, ECR, optional RDS
 
 RDS is `db.t4g.micro` in `ap-southeast-2`, publicly reachable only from `allowed_cidr`. Destroy with `terraform destroy` when you are done — this is a demo footprint, not a long-lived production estate.
 
-Set `S3_BUCKET` and `REPLAY_MODE=kinesis` in `.env` to land files remotely and replay onto the stream.
+Set `S3_BUCKET` and `REPLAY_MODE=kinesis` in `.env` to land files remotely and replay onto the stream. After Lambda writes JSONL, `specimenflow consume` loads `stream/lab-events/` and `quarantine/lab-events/` into the warehouse (idempotent per S3 key).
 
 ## Docs
 

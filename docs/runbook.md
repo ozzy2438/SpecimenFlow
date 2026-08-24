@@ -16,8 +16,9 @@ Airflow DAG `specimenflow_lab_ops` runs the same steps every 15 minutes (`max_ac
 2. Put the bucket name in `.env` as `S3_BUCKET`
 3. `REPLAY_MODE=kinesis`
 4. `specimenflow land --source demo` then `specimenflow load-raw --source demo` then `specimenflow replay`
+5. Wait a few seconds for Lambda, then `specimenflow consume` (pulls S3 JSONL + local inbox)
 
-Lambda writes accepted JSONL to `s3://$S3_BUCKET/stream/lab_events/` and rejects to `quarantine/lab_events/`. CloudWatch namespace: `SpecimenFlow`.
+Lambda writes accepted JSONL to `s3://$S3_BUCKET/stream/lab-events/` and rejects to `quarantine/lab-events/`. Then run `specimenflow consume`, which loads those objects into `raw.stream_lab_events` (idempotent on `s3_key` via `ops.s3_object_ingest`). CloudWatch namespace: `SpecimenFlow`.
 
 ## Quarantine
 

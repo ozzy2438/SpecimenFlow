@@ -1,7 +1,7 @@
+"""Read Lambda-written stream/quarantine JSONL from S3. Retry on transient errors."""
+
 from __future__ import annotations
 
-import json
-from collections.abc import Iterable
 from typing import Any
 
 import boto3
@@ -14,8 +14,9 @@ from specimenflow.logging import get_logger
 log = get_logger("specimenflow.s3")
 
 
-def session(settings: Settings):
-    return boto3.Session(profile_name=settings.aws_profile, region_name=settings.aws_region)
+def session(settings: Settings | None = None):
+    cfg = settings or get_settings()
+    return boto3.Session(profile_name=cfg.aws_profile or None, region_name=cfg.aws_region)
 
 
 @retry(
@@ -41,26 +42,5 @@ def list_keys(s3, bucket: str, prefix: str) -> list[str]:
         if not resp.get("IsTruncated"):
             break
         token = resp.get("NextContinuationToken")
+    log.info("listed_s3_prefix", extra={"bucket": bucket, "prefix": prefix, "count": len(keys)})
     return keys
-
-
-def iter_processed_lab_events(settings: Settings | None = None) -> Iterable[dict[str, Any]]:
-    settings = settings or get_settings()
-    s3 = session(settings).client("s3")
-    keys = list_keys(s3, settings.s3_bucket, settings.processed_prefix)
-    log.info("listing_processed", extra={"count": len(keys)})
-    for key in keys:
-        if not (key.endswith(".jsonl") or key.endswith(".json")):
-            continue
-        body = get_object_bytes(s3, settings.s3_bucket, key)
-        text = body.decode("utf-8")
-        if key.endswith(".json") and not key.endswith(".jsonl"):
-            payload = json.loads(text)
-            if isinstance(payload, list):
-                yield from payload
-            else:
-                yield payload
-            continue
-        for line in text.splitlines():
-            if line.strip():
-                yield json.loads(line)

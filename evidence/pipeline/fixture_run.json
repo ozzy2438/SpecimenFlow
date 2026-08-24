@@ -1,0 +1,25 @@
+{
+  "run_id": "fed78f61-d57f-4c39-b10f-9019c81c19c4",
+  "source": "fixtures",
+  "emitted": 7,
+  "consume": {
+    "upserted": 7,
+    "quarantined": 0,
+    "errors": 1,
+    "inbox": {"upserted": 7, "quarantined": 0, "errors": 0},
+    "s3": {"objects": 0, "upserted": 0, "quarantined": 0, "skipped": 0, "errors": 1, "rows": 0}
+  },
+  "reconciliation": {
+    "explainable": true,
+    "unexplained_count": 0,
+    "source_count": 7,
+    "stream_count": 7,
+    "quarantine_critical_distinct": 0,
+    "not_replayed": 0,
+    "extra_facts": 0,
+    "duplicate_fact_ids": 0,
+    "identity": 0
+  },
+  "dbt_test_exit": 0,
+  "note": "s3.errors=1 is the expired aws login grant while S3_BUCKET was set in local .env; inbox path completed. Raw COPY counts were 0 because these fixture rows were already present (idempotent ON CONFLICT)."
+}

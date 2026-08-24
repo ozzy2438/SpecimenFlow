@@ -45,8 +45,28 @@ class JsonFormatter(logging.Formatter):
                 "taskName",
             }:
                 continue
-            payload[key] = value
+            payload[key] = _redact(key, value)
         return json.dumps(payload, default=str)
+
+
+_REDACT_FRAGMENTS = (
+    "password",
+    "secret",
+    "token",
+    "authorization",
+    "private_key",
+    "aws_access_key",
+    "aws_secret",
+    "session_token",
+    "fernet",
+)
+
+
+def _redact(key: str, value: Any) -> Any:
+    lowered = key.lower()
+    if any(fragment in lowered for fragment in _REDACT_FRAGMENTS):
+        return "[redacted]"
+    return value
 
 
 def configure_logging(level: str = "INFO") -> None:

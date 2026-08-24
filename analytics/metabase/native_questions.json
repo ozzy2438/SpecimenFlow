@@ -2,67 +2,67 @@
   {
     "name": "P50/P90/P95 TAT by priority",
     "dashboard": "Turnaround & Bottleneck Analysis",
-    "sql": "\n            SELECT priority_code,\n                   percentile_cont(0.50) WITHIN GROUP (ORDER BY tat_minutes) AS p50,\n                   percentile_cont(0.90) WITHIN GROUP (ORDER BY tat_minutes) AS p90,\n                   percentile_cont(0.95) WITHIN GROUP (ORDER BY tat_minutes) AS p95,\n                   count(*) AS results\n            FROM warehouse.fct_lab_event\n            WHERE tat_minutes IS NOT NULL\n            GROUP BY 1\n            ORDER BY 1\n        ",
-    "display": "bar"
+    "display": "bar",
+    "sql": "SELECT priority_code,\n                   percentile_cont(0.50) WITHIN GROUP (ORDER BY tat_minutes) AS p50,\n                   percentile_cont(0.90) WITHIN GROUP (ORDER BY tat_minutes) AS p90,\n                   percentile_cont(0.95) WITHIN GROUP (ORDER BY tat_minutes) AS p95,\n                   count(*) AS results\n            FROM warehouse.fct_lab_event\n            WHERE tat_minutes IS NOT NULL\n            GROUP BY 1\n            ORDER BY 1"
   },
   {
     "name": "SLA breaches by test",
     "dashboard": "Turnaround & Bottleneck Analysis",
-    "sql": "\n            SELECT t.test_label, count(*) FILTER (WHERE f.sla_breached) AS sla_breaches,\n                   count(*) AS results\n            FROM warehouse.fct_lab_event f\n            JOIN warehouse.dim_test t ON t.test_key = f.test_key\n            GROUP BY 1\n            ORDER BY sla_breaches DESC\n            LIMIT 20\n        ",
-    "display": "table"
+    "display": "table",
+    "sql": "SELECT t.test_label, count(*) FILTER (WHERE f.sla_breached) AS sla_breaches,\n                   count(*) AS results\n            FROM warehouse.fct_lab_event f\n            JOIN warehouse.dim_test t ON t.test_key = f.test_key\n            GROUP BY 1\n            ORDER BY sla_breaches DESC\n            LIMIT 20"
   },
   {
     "name": "Live laboratory operations",
     "dashboard": "Live Laboratory Operations",
-    "sql": "SELECT * FROM marts.mart_live_operations",
-    "display": "table"
+    "display": "table",
+    "sql": "SELECT * FROM marts.mart_live_operations"
   },
   {
     "name": "STAT vs ROUTINE workload",
     "dashboard": "Live Laboratory Operations",
-    "sql": "\n            SELECT priority_code, count(*) AS events,\n                   count(distinct specimen_key) AS specimens\n            FROM warehouse.fct_lab_event\n            WHERE replay_event_time >= now() - interval '60 minutes'\n            GROUP BY 1\n        ",
-    "display": "pie"
+    "display": "pie",
+    "sql": "SELECT priority_code, count(*) AS events,\n                   count(distinct specimen_key) AS specimens\n            FROM warehouse.fct_lab_event\n            WHERE replay_event_time >= now() - interval '60 minutes'\n            GROUP BY 1"
   },
   {
     "name": "SLA at risk",
     "dashboard": "Live Laboratory Operations",
-    "sql": "\n            SELECT sla_at_risk_count, sla_breached_count, events_in_window\n            FROM marts.mart_live_operations\n        ",
-    "display": "scalar"
+    "display": "scalar",
+    "sql": "SELECT sla_at_risk_count, sla_breached_count, events_in_window\n            FROM marts.mart_live_operations"
   },
   {
     "name": "Data quality control centre",
     "dashboard": "Data Quality Control Centre",
-    "sql": "SELECT * FROM marts.mart_data_quality",
-    "display": "table"
+    "display": "table",
+    "sql": "SELECT * FROM marts.mart_data_quality"
   },
   {
     "name": "Rejected / quarantined records",
     "dashboard": "Data Quality Control Centre",
-    "sql": "\n            SELECT severity, reason_code, count(*) AS records\n            FROM ops.quarantine_lab_event\n            GROUP BY 1, 2\n            ORDER BY records DESC\n        ",
-    "display": "bar"
+    "display": "bar",
+    "sql": "SELECT severity, reason_code, count(*) AS records\n            FROM ops.quarantine_lab_event\n            GROUP BY 1, 2\n            ORDER BY records DESC"
   },
   {
     "name": "Reconciliation status",
     "dashboard": "Data Quality Control Centre",
-    "sql": "\n            SELECT created_at, source_count, fact_count, unexplained_count, explainable\n            FROM ops.reconciliation\n            ORDER BY created_at DESC\n            LIMIT 20\n        ",
-    "display": "table"
+    "display": "table",
+    "sql": "SELECT created_at, source_count, fact_count, unexplained_count, explainable\n            FROM ops.reconciliation\n            ORDER BY created_at DESC\n            LIMIT 20"
   },
   {
     "name": "Pipeline freshness",
     "dashboard": "Operational Self-Service Analytics",
-    "sql": "SELECT * FROM marts.mart_pipeline_health",
-    "display": "table"
+    "display": "table",
+    "sql": "SELECT * FROM marts.mart_pipeline_health"
   },
   {
     "name": "Test volume by day",
     "dashboard": "Operational Self-Service Analytics",
-    "sql": "\n            SELECT activity_day, sum(result_count) AS tests\n            FROM marts.mart_lab_turnaround\n            GROUP BY 1\n            ORDER BY 1\n        ",
-    "display": "line"
+    "display": "line",
+    "sql": "SELECT activity_day, sum(result_count) AS tests\n            FROM marts.mart_lab_turnaround\n            GROUP BY 1\n            ORDER BY 1"
   },
   {
     "name": "Self-service TAT mart",
     "dashboard": "Operational Self-Service Analytics",
-    "sql": "\n            SELECT activity_day, test_label, priority_code, result_count,\n                   p50_tat_minutes, p90_tat_minutes, p95_tat_minutes, sla_breach_rate\n            FROM marts.mart_lab_turnaround\n            ORDER BY activity_day DESC, result_count DESC\n            LIMIT 500\n        ",
-    "display": "table"
+    "display": "table",
+    "sql": "SELECT activity_day, test_label, priority_code, result_count,\n                   p50_tat_minutes, p90_tat_minutes, p95_tat_minutes, sla_breach_rate\n            FROM marts.mart_lab_turnaround\n            ORDER BY activity_day DESC, result_count DESC\n            LIMIT 500"
   }
 ]

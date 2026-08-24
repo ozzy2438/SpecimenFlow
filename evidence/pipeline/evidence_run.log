@@ -15,3 +15,52 @@
 {"ts": "2026-08-24T08:19:20.193997+00:00", "level": "INFO", "logger": "specimenflow.replay.producer", "message": "replay_done", "emitted": 107727, "mode": "local"}
 {"ts": "2026-08-24T08:19:24.140791+00:00", "level": "INFO", "logger": "specimenflow.replay.producer", "message": "replay_done", "emitted": 107727, "mode": "local"}
 {"ts": "2026-08-24T08:19:28.801525+00:00", "level": "INFO", "logger": "specimenflow.replay.producer", "message": "replay_done", "emitted": 107728, "mode": "local"}
+{"ts": "2026-08-24T08:23:16.462386+00:00", "level": "INFO", "logger": "specimenflow.replay.consumer", "message": "consume_done", "upserted": 323181, "quarantined": 1, "errors": 0}
+{"ts": "2026-08-24T08:23:16.463002+00:00", "level": "INFO", "logger": "specimenflow.replay.consumer", "message": "consume_done", "upserted": 0, "quarantined": 0, "errors": 0}
+[0m08:23:17  Running with dbt=1.12.3
+[0m08:23:17  Registered adapter: postgres=1.9.1
+[0m08:23:18  Found 16 models, 29 data tests, 14 sources, 476 macros
+[0m08:23:18  
+[0m08:23:18  Concurrency: 4 threads (target='dev')
+[0m08:23:18  
+[0m08:23:18  1 of 16 START sql table model warehouse.dim_priority ........................... [RUN]
+[0m08:23:18  2 of 16 START sql view model staging.stg_admissions ............................ [RUN]
+[0m08:23:18  3 of 16 START sql view model staging.stg_lab_events ............................ [RUN]
+[0m08:23:18  4 of 16 START sql view model staging.stg_labitems .............................. [RUN]
+[0m08:23:18  2 of 16 OK created sql view model staging.stg_admissions ....................... [[32mCREATE VIEW[0m in 0.12s]
+[0m08:23:18  4 of 16 OK created sql view model staging.stg_labitems ......................... [[32mCREATE VIEW[0m in 0.12s]
+[0m08:23:18  3 of 16 OK created sql view model staging.stg_lab_events ....................... [[32mCREATE VIEW[0m in 0.12s]
+[0m08:23:18  1 of 16 OK created sql table model warehouse.dim_priority ...................... [[32mSELECT 3[0m in 0.12s]
+[0m08:23:18  5 of 16 START sql view model staging.stg_services .............................. [RUN]
+[0m08:23:18  6 of 16 START sql view model staging.stg_transfers ............................. [RUN]
+[0m08:23:18  7 of 16 START sql table model warehouse.dim_encounter .......................... [RUN]
+[0m08:23:18  8 of 16 START sql table model warehouse.dim_test ............................... [RUN]
+[0m08:23:18  6 of 16 OK created sql view model staging.stg_transfers ........................ [[32mCREATE VIEW[0m in 0.06s]
+[0m08:23:18  5 of 16 OK created sql view model staging.stg_services ......................... [[32mCREATE VIEW[0m in 0.07s]
+[0m08:23:18  9 of 16 START sql table model warehouse.dim_specimen ........................... [RUN]
+[0m08:23:18  10 of 16 START sql table model warehouse.dim_location .......................... [RUN]
+[0m08:23:18  7 of 16 OK created sql table model warehouse.dim_encounter ..................... [[32mSELECT 277[0m in 0.08s]
+[0m08:23:18  8 of 16 OK created sql table model warehouse.dim_test .......................... [[32mSELECT 1622[0m in 0.08s]
+[0m08:23:18  11 of 16 START sql table model warehouse.dim_service ........................... [RUN]
+[0m08:23:18  12 of 16 START sql table model warehouse.fct_lab_event ......................... [RUN]
+[0m08:23:18  10 of 16 OK created sql table model warehouse.dim_location ..................... [[32mSELECT 33[0m in 0.05s]
+[0m08:23:18  11 of 16 OK created sql table model warehouse.dim_service ...................... [[32mSELECT 14[0m in 0.04s]
+[0m08:23:18  9 of 16 OK created sql table model warehouse.dim_specimen ...................... [[32mSELECT 11126[0m in 0.13s]
+[0m08:23:19  12 of 16 OK created sql table model warehouse.fct_lab_event .................... [[32mSELECT 107727[0m in 1.26s]
+[0m08:23:19  13 of 16 START sql table model marts.mart_data_quality ......................... [RUN]
+[0m08:23:19  14 of 16 START sql table model marts.mart_lab_turnaround ....................... [RUN]
+[0m08:23:19  15 of 16 START sql table model marts.mart_live_operations ...................... [RUN]
+[0m08:23:19  16 of 16 START sql table model marts.mart_pipeline_health ...................... [RUN]
+[0m08:23:20  13 of 16 OK created sql table model marts.mart_data_quality .................... [[32mSELECT 1[0m in 0.21s]
+[0m08:23:20  16 of 16 OK created sql table model marts.mart_pipeline_health ................. [[32mSELECT 1[0m in 0.35s]
+[0m08:23:20  15 of 16 OK created sql table model marts.mart_live_operations ................. [[32mSELECT 1[0m in 0.36s]
+[0m08:23:20  14 of 16 OK created sql table model marts.mart_lab_turnaround .................. [[32mSELECT 92045[0m in 0.56s]
+[0m08:23:20  
+[0m08:23:20  Finished running 11 table models, 5 view models in 0 hours 0 minutes and 2.28 seconds (2.28s).
+[0m08:23:20  
+[0m08:23:20  [32mCompleted successfully[0m
+[0m08:23:20  
+[0m08:23:20  Done. PASS=16 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=16
+{"ts": "2026-08-24T08:23:24.808557+00:00", "level": "INFO", "logger": "specimenflow.etl.reconcile", "message": "reconciliation", "explainable": true, "unexplained_count": 0, "source_count": 107727, "stream_count": 107727, "quarantine_critical_distinct": 0, "not_replayed": 0, "extra_facts": 0, "duplicate_fact_ids": 0, "identity": 0}
+{"ts": "2026-08-24T08:23:25.045817+00:00", "level": "INFO", "logger": "specimenflow.evidence", "message": "evidence_written", "path": "/Users/osmanorka/SpecimenFlow/evidence/latest.json"}
+/Users/osmanorka/SpecimenFlow/evidence/latest.json

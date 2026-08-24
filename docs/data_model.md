@@ -14,6 +14,7 @@ Grain: one laboratory measurement (`labevent_id`) from MIMIC-IV Demo `hosp.labev
 | `raw.mimic_patients` | `subject_id` | Loaded, not required on lab marts |
 | `raw.stream_inbox` | `inbox_id` | Local equivalent of a Kinesis iterator |
 | `raw.stream_lab_events` | `labevent_id` | Typed stream landing with clocks |
+| `ops.s3_object_ingest` | `s3_key` | Idempotent load of Lambda JSONL objects |
 
 ## Dimensions (`warehouse.*`)
 

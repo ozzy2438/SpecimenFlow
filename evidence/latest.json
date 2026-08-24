@@ -3,8 +3,8 @@
   "stream_labevent_count": 107727,
   "fact_labevent_count": 107727,
   "consume_stats": {
-    "upserted": 300570,
-    "quarantined": 0,
+    "upserted": 323181,
+    "quarantined": 1,
     "errors": 0
   },
   "reconciliation": {
@@ -23,54 +23,54 @@
       "file": "admissions.csv.gz",
       "bytes": 11072,
       "sha256": "910b9f160ffdf1e08ea673585393f347c773ccc87d66875c627584a903ae8493",
-      "local_path": "data/raw/landed/20260824T080112Z/admissions.csv.gz",
+      "local_path": "data/raw/landed/20260824T081914Z/admissions.csv.gz",
       "s3_key": null
     },
     {
       "file": "d_labitems.csv.gz",
       "bytes": 13520,
       "sha256": "72ea5f020469fd24543bd98ab3bd0a4f645a5a4b7802d9d52af20d736f9d76db",
-      "local_path": "data/raw/landed/20260824T080112Z/d_labitems.csv.gz",
+      "local_path": "data/raw/landed/20260824T081914Z/d_labitems.csv.gz",
       "s3_key": null
     },
     {
       "file": "labevents.csv.gz",
       "bytes": 1963979,
       "sha256": "d51a4cf1ea63245abe7d544b0d50a928e9ee2ec5eb9a5ce85500aed0bd6c6dfc",
-      "local_path": "data/raw/landed/20260824T080112Z/labevents.csv.gz",
+      "local_path": "data/raw/landed/20260824T081914Z/labevents.csv.gz",
       "s3_key": null
     },
     {
       "file": "microbiologyevents.csv.gz",
       "bytes": 80991,
       "sha256": "fa462443cc5777ebf9d833f71c67f2a89b4a074eb376320da70bed220e918ad4",
-      "local_path": "data/raw/landed/20260824T080112Z/microbiologyevents.csv.gz",
+      "local_path": "data/raw/landed/20260824T081914Z/microbiologyevents.csv.gz",
       "s3_key": null
     },
     {
       "file": "patients.csv.gz",
       "bytes": 1083,
       "sha256": "59dcc6cd8450ddf03ad32cc7d76e41caa4c9633541715987f590c74835cf6fae",
-      "local_path": "data/raw/landed/20260824T080112Z/patients.csv.gz",
+      "local_path": "data/raw/landed/20260824T081914Z/patients.csv.gz",
       "s3_key": null
     },
     {
       "file": "services.csv.gz",
       "bytes": 5072,
       "sha256": "28306d68e952fe2cc9ef6e60b0afda93c27d7a06bee8ef39e71ccc4de5ded793",
-      "local_path": "data/raw/landed/20260824T080112Z/services.csv.gz",
+      "local_path": "data/raw/landed/20260824T081914Z/services.csv.gz",
       "s3_key": null
     },
     {
       "file": "transfers.csv.gz",
       "bytes": 23480,
       "sha256": "41151539886d12d57159b65ffe4d7df5a7ef8ceb7cd113ea9a56fbfbfd78a87c",
-      "local_path": "data/raw/landed/20260824T080112Z/transfers.csv.gz",
+      "local_path": "data/raw/landed/20260824T081914Z/transfers.csv.gz",
       "s3_key": null
     }
   ],
   "mart_data_quality": {
-    "snapshot_at": "2026-08-24 08:04:13.590645+00:00",
+    "snapshot_at": "2026-08-24 08:23:19.998635+00:00",
     "source_labevent_count": 107727,
     "stream_labevent_count": 107727,
     "fact_labevent_count": 107727,
@@ -78,59 +78,59 @@
     "critical_quarantine_events": 0,
     "warning_quarantine_rows": 0,
     "critical_dq_in_marts": 0,
-    "last_reconciliation_explainable": null,
-    "last_unexplained_count": null,
+    "last_reconciliation_explainable": true,
+    "last_unexplained_count": 0,
     "duplicate_business_records": 0
   },
   "mart_pipeline_health": {
-    "snapshot_at": "2026-08-24 08:04:13.590497+00:00",
-    "last_replay_event_time": "2026-08-24 08:02:32.717598+00:00",
-    "last_ingested_at": "2026-08-24 08:04:10.057588+00:00",
-    "last_warehouse_available_at": "2026-08-24 08:04:10.057606+00:00",
+    "snapshot_at": "2026-08-24 08:23:19.998638+00:00",
+    "last_replay_event_time": "2026-08-24 08:19:25.240826+00:00",
+    "last_ingested_at": "2026-08-24 08:23:16.453237+00:00",
+    "last_warehouse_available_at": "2026-08-24 08:23:16.453246+00:00",
     "last_mart_build_at": null,
-    "freshness_lag_seconds": "3.532891",
-    "p95_event_to_warehouse_seconds": 94.22354349999999,
+    "freshness_lag_seconds": "3.545392",
+    "p95_event_to_warehouse_seconds": 227.6977507,
     "p95_event_to_mart_seconds": null,
     "inbox_backlog": 0,
     "failed_runs": 0,
     "last_success_run_at": null
   },
   "event_latency": {
-    "p50_wh": 75.964835,
-    "p95_wh": 94.22354349999999,
-    "p95_mart": 103.8882954,
+    "p50_wh": 193.494311,
+    "p95_wh": 227.6977507,
+    "p95_mart": 239.60718450000002,
     "n": 107727
   },
   "duplicate_business_records": 0,
   "critical_dq_in_marts": 0,
-  "p95_event_to_dashboard_seconds": 103.8882954,
+  "p95_event_to_dashboard_seconds": 239.60718450000002,
   "unexplained_count": 0,
   "dashboard_query_timings_ms": {
     "tat_percentiles": {
-      "ms": 39.042,
+      "ms": 26.176,
       "row_count": 1,
       "sql": "SELECT percentile_cont(0.50) WITHIN GROUP (ORDER BY tat_minutes) AS p50, percentile_cont(0.90) WITHIN GROUP (ORDER BY tat_minutes) AS p90, percentile_cont(0.95) WITHIN GROUP (ORDER BY tat_minutes) AS p95, count(*) AS n FROM warehouse.fct_lab_event WHERE tat_minutes IS NOT NULL"
     },
     "live_ops": {
-      "ms": 0.636,
+      "ms": 0.715,
       "row_count": 1,
       "sql": "SELECT * FROM marts.mart_live_operations"
     },
     "dq_control": {
-      "ms": 0.302,
+      "ms": 0.35,
       "row_count": 1,
       "sql": "SELECT * FROM marts.mart_data_quality"
     },
     "pipeline_health": {
-      "ms": 0.307,
+      "ms": 0.321,
       "row_count": 1,
       "sql": "SELECT * FROM marts.mart_pipeline_health"
     }
   },
   "dbt_test_exit_code": 0,
-  "dbt_test_stdout_tail": "ts ..................................... [\u001b[32mPASS\u001b[0m in 0.08s]\n\u001b[0m08:04:14  12 of 29 PASS not_null_dim_test_itemid ......................................... [\u001b[32mPASS\u001b[0m in 0.03s]\n\u001b[0m08:04:14  15 of 29 START test not_null_fct_lab_event_labevent_id ......................... [RUN]\n\u001b[0m08:04:14  16 of 29 START test not_null_fct_lab_event_priority_code ....................... [RUN]\n\u001b[0m08:04:14  13 of 29 PASS not_null_dim_test_test_key ....................................... [\u001b[32mPASS\u001b[0m in 0.03s]\n\u001b[0m08:04:14  17 of 29 START test not_null_fct_lab_event_replay_event_time ................... [RUN]\n\u001b[0m08:04:14  15 of 29 PASS not_null_fct_lab_event_labevent_id ............................... [\u001b[32mPASS\u001b[0m in 0.03s]\n\u001b[0m08:04:14  14 of 29 PASS not_null_fct_lab_event_ingested_at ............................... [\u001b[32mPASS\u001b[0m in 0.05s]\n\u001b[0m08:04:14  16 of 29 PASS not_null_fct_lab_event_priority_code ............................. [\u001b[32mPASS\u001b[0m in 0.03s]\n\u001b[0m08:04:14  18 of 29 START test not_null_fct_lab_event_source_event_time ................... [RUN]\n\u001b[0m08:04:14  19 of 29 START test not_null_fct_lab_event_specimen_key ........................ [RUN]\n\u001b[0m08:04:14  20 of 29 START test not_null_fct_lab_event_test_key ............................ [RUN]\n\u001b[0m08:04:15  17 of 29 PASS not_null_fct_lab_event_replay_event_time ......................... [\u001b[32mPASS\u001b[0m in 0.03s]\n\u001b[0m08:04:15  21 of 29 START test not_null_fct_lab_event_warehouse_available_at .............. [RUN]\n\u001b[0m08:04:15  19 of 29 PASS not_null_fct_lab_event_specimen_key .............................. [\u001b[32mPASS\u001b[0m in 0.04s]\n\u001b[0m08:04:15  18 of 29 PASS not_null_fct_lab_event_source_event_time ......................... [\u001b[32mPASS\u001b[0m in 0.04s]\n\u001b[0m08:04:15  22 of 29 START test unique_dim_encounter_encounter_key ......................... [RUN]\n\u001b[0m08:04:15  20 of 29 PASS not_null_fct_lab_event_test_key .................................. [\u001b[32mPASS\u001b[0m in 0.04s]\n\u001b[0m08:04:15  23 of 29 START test unique_dim_encounter_hadm_id ............................... [RUN]\n\u001b[0m08:04:15  24 of 29 START test unique_dim_location_location_key ........................... [RUN]\n\u001b[0m08:04:15  21 of 29 PASS not_null_fct_lab_event_warehouse_available_at .................... [\u001b[32mPASS\u001b[0m in 0.04s]\n\u001b[0m08:04:15  25 of 29 START test unique_dim_priority_priority_code .......................... [RUN]\n\u001b[0m08:04:15  22 of 29 PASS unique_dim_encounter_encounter_key ............................... [\u001b[32mPASS\u001b[0m in 0.03s]\n\u001b[0m08:04:15  23 of 29 PASS unique_dim_encounter_hadm_id ..................................... [\u001b[32mPASS\u001b[0m in 0.03s]\n\u001b[0m08:04:15  26 of 29 START test unique_dim_service_service_key ............................. [RUN]\n\u001b[0m08:04:15  27 of 29 START test unique_dim_specimen_specimen_key ........................... [RUN]\n\u001b[0m08:04:15  24 of 29 PASS unique_dim_location_location_key ................................. [\u001b[32mPASS\u001b[0m in 0.03s]\n\u001b[0m08:04:15  25 of 29 PASS unique_dim_priority_priority_code ................................ [\u001b[32mPASS\u001b[0m in 0.02s]\n\u001b[0m08:04:15  28 of 29 START test unique_dim_test_test_key ................................... [RUN]\n\u001b[0m08:04:15  29 of 29 START test unique_fct_lab_event_labevent_id ........................... [RUN]\n\u001b[0m08:04:15  26 of 29 PASS unique_dim_service_service_key ................................... [\u001b[32mPASS\u001b[0m in 0.03s]\n\u001b[0m08:04:15  28 of 29 PASS unique_dim_test_test_key ......................................... [\u001b[32mPASS\u001b[0m in 0.03s]\n\u001b[0m08:04:15  27 of 29 PASS unique_dim_specimen_specimen_key ................................. [\u001b[32mPASS\u001b[0m in 0.04s]\n\u001b[0m08:04:15  29 of 29 PASS unique_fct_lab_event_labevent_id ................................. [\u001b[32mPASS\u001b[0m in 0.06s]\n\u001b[0m08:04:15  \n\u001b[0m08:04:15  Finished running 29 data tests in 0 hours 0 minutes and 0.42 seconds (0.42s).\n\u001b[0m08:04:15  \n\u001b[0m08:04:15  \u001b[32mCompleted successfully\u001b[0m\n\u001b[0m08:04:15  \n\u001b[0m08:04:15  Done. PASS=29 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=29\n",
+  "dbt_test_stdout_tail": "ts ..................................... [\u001b[32mPASS\u001b[0m in 0.07s]\n\u001b[0m08:23:23  15 of 29 START test not_null_fct_lab_event_labevent_id ......................... [RUN]\n\u001b[0m08:23:23  12 of 29 PASS not_null_dim_test_itemid ......................................... [\u001b[32mPASS\u001b[0m in 0.02s]\n\u001b[0m08:23:23  16 of 29 START test not_null_fct_lab_event_priority_code ....................... [RUN]\n\u001b[0m08:23:23  13 of 29 PASS not_null_dim_test_test_key ....................................... [\u001b[32mPASS\u001b[0m in 0.03s]\n\u001b[0m08:23:23  17 of 29 START test not_null_fct_lab_event_replay_event_time ................... [RUN]\n\u001b[0m08:23:23  15 of 29 PASS not_null_fct_lab_event_labevent_id ............................... [\u001b[32mPASS\u001b[0m in 0.02s]\n\u001b[0m08:23:23  14 of 29 PASS not_null_fct_lab_event_ingested_at ............................... [\u001b[32mPASS\u001b[0m in 0.04s]\n\u001b[0m08:23:23  16 of 29 PASS not_null_fct_lab_event_priority_code ............................. [\u001b[32mPASS\u001b[0m in 0.02s]\n\u001b[0m08:23:23  18 of 29 START test not_null_fct_lab_event_source_event_time ................... [RUN]\n\u001b[0m08:23:23  19 of 29 START test not_null_fct_lab_event_specimen_key ........................ [RUN]\n\u001b[0m08:23:23  20 of 29 START test not_null_fct_lab_event_test_key ............................ [RUN]\n\u001b[0m08:23:23  17 of 29 PASS not_null_fct_lab_event_replay_event_time ......................... [\u001b[32mPASS\u001b[0m in 0.03s]\n\u001b[0m08:23:23  21 of 29 START test not_null_fct_lab_event_warehouse_available_at .............. [RUN]\n\u001b[0m08:23:23  18 of 29 PASS not_null_fct_lab_event_source_event_time ......................... [\u001b[32mPASS\u001b[0m in 0.03s]\n\u001b[0m08:23:23  22 of 29 START test unique_dim_encounter_encounter_key ......................... [RUN]\n\u001b[0m08:23:23  19 of 29 PASS not_null_fct_lab_event_specimen_key .............................. [\u001b[32mPASS\u001b[0m in 0.04s]\n\u001b[0m08:23:23  20 of 29 PASS not_null_fct_lab_event_test_key .................................. [\u001b[32mPASS\u001b[0m in 0.04s]\n\u001b[0m08:23:23  23 of 29 START test unique_dim_encounter_hadm_id ............................... [RUN]\n\u001b[0m08:23:23  24 of 29 START test unique_dim_location_location_key ........................... [RUN]\n\u001b[0m08:23:23  22 of 29 PASS unique_dim_encounter_encounter_key ............................... [\u001b[32mPASS\u001b[0m in 0.02s]\n\u001b[0m08:23:23  21 of 29 PASS not_null_fct_lab_event_warehouse_available_at .................... [\u001b[32mPASS\u001b[0m in 0.03s]\n\u001b[0m08:23:23  25 of 29 START test unique_dim_priority_priority_code .......................... [RUN]\n\u001b[0m08:23:23  26 of 29 START test unique_dim_service_service_key ............................. [RUN]\n\u001b[0m08:23:23  24 of 29 PASS unique_dim_location_location_key ................................. [\u001b[32mPASS\u001b[0m in 0.03s]\n\u001b[0m08:23:23  23 of 29 PASS unique_dim_encounter_hadm_id ..................................... [\u001b[32mPASS\u001b[0m in 0.03s]\n\u001b[0m08:23:23  27 of 29 START test unique_dim_specimen_specimen_key ........................... [RUN]\n\u001b[0m08:23:23  28 of 29 START test unique_dim_test_test_key ................................... [RUN]\n\u001b[0m08:23:23  25 of 29 PASS unique_dim_priority_priority_code ................................ [\u001b[32mPASS\u001b[0m in 0.03s]\n\u001b[0m08:23:23  26 of 29 PASS unique_dim_service_service_key ................................... [\u001b[32mPASS\u001b[0m in 0.03s]\n\u001b[0m08:23:23  29 of 29 START test unique_fct_lab_event_labevent_id ........................... [RUN]\n\u001b[0m08:23:23  28 of 29 PASS unique_dim_test_test_key ......................................... [\u001b[32mPASS\u001b[0m in 0.02s]\n\u001b[0m08:23:23  27 of 29 PASS unique_dim_specimen_specimen_key ................................. [\u001b[32mPASS\u001b[0m in 0.03s]\n\u001b[0m08:23:23  29 of 29 PASS unique_fct_lab_event_labevent_id ................................. [\u001b[32mPASS\u001b[0m in 0.05s]\n\u001b[0m08:23:23  \n\u001b[0m08:23:23  Finished running 29 data tests in 0 hours 0 minutes and 0.37 seconds (0.37s).\n\u001b[0m08:23:23  \n\u001b[0m08:23:23  \u001b[32mCompleted successfully\u001b[0m\n\u001b[0m08:23:23  \n\u001b[0m08:23:23  Done. PASS=29 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=29\n",
   "dbt_test_stderr_tail": "",
-  "wall_clock_seconds": 184.577,
-  "generated_at": "2026-08-24T08:04:17.237215+00:00",
-  "run_id": "b9d984e9-5e88-4d2a-85e8-8dabf22d331f"
+  "wall_clock_seconds": 250.781,
+  "generated_at": "2026-08-24T08:23:25.037651+00:00",
+  "run_id": "a6a9f74f-965a-4a60-b4f3-07975b68b8e5"
 }

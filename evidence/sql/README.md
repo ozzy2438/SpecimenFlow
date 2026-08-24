@@ -21,35 +21,35 @@ LIMIT 50
 ## Before covering index
 
 ```
-Limit  (cost=17361.84..17361.96 rows=50 width=51) (actual time=382.123..382.138 rows=50 loops=1)
-  Buffers: shared hit=32 read=3055 written=1570, temp read=431 written=432
-  ->  Sort  (cost=17361.84..17370.61 rows=3510 width=51) (actual time=382.121..382.130 rows=50 loops=1)
+Limit  (cost=17373.97..17374.10 rows=50 width=51) (actual time=79.270..79.274 rows=50 loops=1)
+  Buffers: shared hit=3087, temp read=431 written=432
+  ->  Sort  (cost=17373.97..17382.75 rows=3510 width=51) (actual time=79.269..79.272 rows=50 loops=1)
         Sort Key: (count(*)) DESC
         Sort Method: top-N heapsort  Memory: 33kB
-        Buffers: shared hit=32 read=3055 written=1570, temp read=431 written=432
-        ->  GroupAggregate  (cost=15583.37..17245.24 rows=3510 width=51) (actual time=301.698..381.770 rows=709 loops=1)
+        Buffers: shared hit=3087, temp read=431 written=432
+        ->  GroupAggregate  (cost=15593.83..17257.37 rows=3510 width=51) (actual time=51.251..79.178 rows=709 loops=1)
               Group Key: t.test_label, f.priority_code
-              Buffers: shared hit=32 read=3055 written=1570, temp read=431 written=432
-              ->  Sort  (cost=15583.37..15850.11 rows=106696 width=23) (actual time=301.466..319.203 rows=106735 loops=1)
+              Buffers: shared hit=3087, temp read=431 written=432
+              ->  Sort  (cost=15593.83..15860.85 rows=106808 width=23) (actual time=51.194..57.359 rows=106735 loops=1)
                     Sort Key: t.test_label, f.priority_code
                     Sort Method: external merge  Disk: 3448kB
-                    Buffers: shared hit=32 read=3055 written=1570, temp read=431 written=432
-                    ->  Hash Join  (cost=51.49..4481.58 rows=106696 width=23) (actual time=0.904..207.220 rows=106735 loops=1)
+                    Buffers: shared hit=3087, temp read=431 written=432
+                    ->  Hash Join  (cost=51.49..4481.87 rows=106808 width=23) (actual time=0.291..24.989 rows=106735 loops=1)
                           Hash Cond: (f.test_key = t.test_key)
-                          Buffers: shared hit=32 read=3055 written=1570
-                          ->  Seq Scan on fct_lab_event f  (cost=0.00..4149.27 rows=106696 width=14) (actual time=0.032..174.653 rows=106735 loops=1)
+                          Buffers: shared hit=3087
+                          ->  Seq Scan on fct_lab_event f  (cost=0.00..4149.27 rows=106808 width=14) (actual time=0.005..15.800 rows=106735 loops=1)
                                 Filter: (tat_minutes IS NOT NULL)
                                 Rows Removed by Filter: 992
-                                Buffers: shared hit=32 read=3040 written=1570
-                          ->  Hash  (cost=31.22..31.22 rows=1622 width=17) (actual time=0.854..0.855 rows=1622 loops=1)
+                                Buffers: shared hit=3072
+                          ->  Hash  (cost=31.22..31.22 rows=1622 width=17) (actual time=0.279..0.279 rows=1622 loops=1)
                                 Buckets: 2048  Batches: 1  Memory Usage: 97kB
-                                Buffers: shared read=15
-                                ->  Seq Scan on dim_test t  (cost=0.00..31.22 rows=1622 width=17) (actual time=0.049..0.547 rows=1622 loops=1)
-                                      Buffers: shared read=15
+                                Buffers: shared hit=15
+                                ->  Seq Scan on dim_test t  (cost=0.00..31.22 rows=1622 width=17) (actual time=0.010..0.171 rows=1622 loops=1)
+                                      Buffers: shared hit=15
 Planning:
-  Buffers: shared hit=141 read=19 dirtied=1
-Planning Time: 2.229 ms
-Execution Time: 382.828 ms
+  Buffers: shared hit=158 read=1
+Planning Time: 0.788 ms
+Execution Time: 79.486 ms
 ```
 
 ## After covering index
@@ -62,32 +62,32 @@ CREATE INDEX IF NOT EXISTS fct_lab_event_tat_cover_idx
 ```
 
 ```
-Limit  (cost=17134.71..17134.83 rows=50 width=51) (actual time=234.372..234.388 rows=50 loops=1)
+Limit  (cost=17137.64..17137.76 rows=50 width=51) (actual time=63.077..63.082 rows=50 loops=1)
   Buffers: shared hit=16 read=528, temp read=431 written=432
-  ->  Sort  (cost=17134.71..17143.48 rows=3510 width=51) (actual time=234.369..234.380 rows=50 loops=1)
+  ->  Sort  (cost=17137.64..17146.41 rows=3510 width=51) (actual time=63.077..63.079 rows=50 loops=1)
         Sort Key: (count(*)) DESC
         Sort Method: top-N heapsort  Memory: 33kB
         Buffers: shared hit=16 read=528, temp read=431 written=432
-        ->  GroupAggregate  (cost=15356.45..17018.11 rows=3510 width=51) (actual time=138.414..233.917 rows=709 loops=1)
+        ->  GroupAggregate  (cost=15359.05..17021.04 rows=3510 width=51) (actual time=35.829..63.001 rows=709 loops=1)
               Group Key: t.test_label, f.priority_code
               Buffers: shared hit=16 read=528, temp read=431 written=432
-              ->  Sort  (cost=15356.45..15623.16 rows=106682 width=23) (actual time=138.275..158.547 rows=106735 loops=1)
+              ->  Sort  (cost=15359.05..15625.81 rows=106704 width=23) (actual time=35.778..41.414 rows=106735 loops=1)
                     Sort Key: t.test_label, f.priority_code
                     Sort Method: external merge  Disk: 3448kB
                     Buffers: shared hit=16 read=528, temp read=431 written=432
-                    ->  Hash Join  (cost=51.91..4255.93 rows=106682 width=23) (actual time=0.732..60.695 rows=106735 loops=1)
+                    ->  Hash Join  (cost=51.91..4256.53 rows=106704 width=23) (actual time=0.240..15.433 rows=106735 loops=1)
                           Hash Cond: (f.test_key = t.test_key)
                           Buffers: shared hit=16 read=528
-                          ->  Index Only Scan using fct_lab_event_tat_cover_idx on fct_lab_event f  (cost=0.42..3923.66 rows=106682 width=14) (actual time=0.101..34.450 rows=106735 loops=1)
+                          ->  Index Only Scan using fct_lab_event_tat_cover_idx on fct_lab_event f  (cost=0.42..3924.21 rows=106704 width=14) (actual time=0.061..8.257 rows=106735 loops=1)
                                 Heap Fetches: 0
                                 Buffers: shared hit=1 read=528
-                          ->  Hash  (cost=31.22..31.22 rows=1622 width=17) (actual time=0.613..0.614 rows=1622 loops=1)
+                          ->  Hash  (cost=31.22..31.22 rows=1622 width=17) (actual time=0.174..0.174 rows=1622 loops=1)
                                 Buckets: 2048  Batches: 1  Memory Usage: 97kB
                                 Buffers: shared hit=15
-                                ->  Seq Scan on dim_test t  (cost=0.00..31.22 rows=1622 width=17) (actual time=0.009..0.258 rows=1622 loops=1)
+                                ->  Seq Scan on dim_test t  (cost=0.00..31.22 rows=1622 width=17) (actual time=0.003..0.081 rows=1622 loops=1)
                                       Buffers: shared hit=15
 Planning:
-  Buffers: shared hit=44 read=1
-Planning Time: 0.944 ms
-Execution Time: 235.057 ms
+  Buffers: shared hit=47 read=1
+Planning Time: 0.264 ms
+Execution Time: 63.264 ms
 ```

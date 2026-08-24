@@ -6,6 +6,9 @@
         {'columns': ['replay_event_time']},
         {'columns': ['test_key', 'priority_code']},
         {'columns': ['specimen_key']}
+    ],
+    post_hook=[
+        "create index if not exists fct_lab_event_tat_cover_idx on {{ this }} (priority_code, test_key) include (tat_minutes) where tat_minutes is not null"
     ]
 ) }}
 

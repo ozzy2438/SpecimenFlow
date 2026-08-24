@@ -1,75 +1,78 @@
+"""Kinesis → S3 stream landing. Validates payloads; quarantines malformed records.
+
+Canonical copy lives at infra/lambda/kinesis_to_s3/handler.py (Terraform zip source).
+Keep this file identical so lambda/Dockerfile and scripts/package_lambda.sh stay in sync.
+"""
+
 from __future__ import annotations
 
 import base64
 import json
 import os
-from datetime import datetime, timezone
-from typing import Any
+from datetime import UTC, datetime
 
 import boto3
 
-from specimenflow.ingest.validate import ValidationError, validate_lab_event
-
 s3 = boto3.client("s3")
-cloudwatch = boto3.client("cloudwatch")
+cw = boto3.client("cloudwatch")
 
-BUCKET = os.environ.get("S3_BUCKET", "")
-PROCESSED_PREFIX = os.environ.get("PROCESSED_PREFIX", "stream/lab_events/")
-QUARANTINE_PREFIX = os.environ.get("QUARANTINE_PREFIX", "quarantine/lab_events/")
-
-
-def _put_jsonl(prefix: str, name: str, rows: list[dict[str, Any]]) -> str | None:
-    if not rows:
-        return None
-    key = f"{prefix}{name}.jsonl"
-    body = "\n".join(json.dumps(row, default=str) for row in rows).encode("utf-8")
-    s3.put_object(Bucket=BUCKET, Key=key, Body=body, ContentType="application/x-ndjson")
-    return key
+BUCKET = os.environ["S3_BUCKET"]
+PREFIX = os.environ.get("S3_PREFIX", "stream/lab-events/")
+QUARANTINE = os.environ.get("QUARANTINE_PREFIX", "quarantine/lab-events/")
 
 
-def _emit(accepted: int, rejected: int) -> None:
-    cloudwatch.put_metric_data(
+def _valid(payload: dict) -> str | None:
+    if payload.get("labevent_id") in (None, "", 0):
+        return "missing_labevent_id"
+    if payload.get("specimen_id") in (None, ""):
+        return "missing_specimen_id"
+    if payload.get("itemid") in (None, ""):
+        return "missing_itemid"
+    source = payload.get("source_event_time") or payload.get("charttime")
+    if not source:
+        return "missing_source_event_time"
+    return None
+
+
+def handler(event, context):
+    accepted: list[str] = []
+    rejected: list[str] = []
+    ingested = datetime.now(UTC).isoformat()
+    for record in event.get("Records", []):
+        try:
+            payload = json.loads(base64.b64decode(record["kinesis"]["data"]))
+        except (KeyError, ValueError, json.JSONDecodeError) as exc:
+            rejected.append(json.dumps({"reason": "malformed_json", "error": str(exc), "ingested_at": ingested}))
+            continue
+        payload["lambda_ingested_at"] = ingested
+        reason = _valid(payload)
+        if reason:
+            payload["quarantine_reason"] = reason
+            rejected.append(json.dumps(payload, default=str, separators=(",", ":")))
+        else:
+            accepted.append(json.dumps(payload, default=str, separators=(",", ":")))
+
+    stamp = datetime.now(UTC).strftime("%Y/%m/%d/")
+    req = getattr(context, "aws_request_id", "local")
+    if accepted:
+        s3.put_object(
+            Bucket=BUCKET,
+            Key=f"{PREFIX}{stamp}{req}.jsonl",
+            Body=("\n".join(accepted) + "\n").encode("utf-8"),
+            ServerSideEncryption="AES256",
+        )
+    if rejected:
+        s3.put_object(
+            Bucket=BUCKET,
+            Key=f"{QUARANTINE}{stamp}{req}.jsonl",
+            Body=("\n".join(rejected) + "\n").encode("utf-8"),
+            ServerSideEncryption="AES256",
+        )
+    cw.put_metric_data(
         Namespace="SpecimenFlow",
         MetricData=[
-            {"MetricName": "LabEventsAccepted", "Value": accepted, "Unit": "Count"},
-            {"MetricName": "LabEventsRejected", "Value": rejected, "Unit": "Count"},
+            {"MetricName": "LabEventsAccepted", "Value": len(accepted), "Unit": "Count"},
+            {"MetricName": "LabEventsRejected", "Value": len(rejected), "Unit": "Count"},
         ],
     )
-
-
-def handler(event, _context):
-    ingested_at = datetime.now(timezone.utc).isoformat()
-    accepted: list[dict[str, Any]] = []
-    rejected: list[dict[str, Any]] = []
-    shard = "unknown"
-    seq = "batch"
-
-    for record in event.get("Records", []):
-        kinesis = record.get("kinesis") or {}
-        shard = kinesis.get("partitionKey") or shard
-        seq = kinesis.get("sequenceNumber") or seq
-        try:
-            payload = json.loads(base64.b64decode(kinesis["data"]))
-        except Exception as exc:  # noqa: BLE001
-            rejected.append({"reason": "malformed_json", "error": str(exc), "ingested_at": ingested_at})
-            continue
-        try:
-            event_row = validate_lab_event(payload)
-            event_row["ingested_at"] = ingested_at
-            event_row["replay_event_time"] = payload.get("replay_event_time") or event_row.get("replay_event_time")
-            accepted.append(event_row)
-        except ValidationError as exc:
-            rejected.append(
-                {
-                    "reason": exc.reason,
-                    "field": exc.field,
-                    "payload": payload,
-                    "ingested_at": ingested_at,
-                }
-            )
-
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%f")
-    _put_jsonl(PROCESSED_PREFIX, f"dt={stamp[:8]}/accepted-{stamp}-{seq[-8:]}", accepted)
-    _put_jsonl(QUARANTINE_PREFIX, f"dt={stamp[:8]}/rejected-{stamp}-{seq[-8:]}", rejected)
-    _emit(len(accepted), len(rejected))
-    return {"accepted": len(accepted), "rejected": len(rejected)}
+    return {"written": len(accepted), "rejected": len(rejected)}

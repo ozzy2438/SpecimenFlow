@@ -19,42 +19,10 @@ from specimenflow.ingest.land import land_files
 from specimenflow.logging import get_logger
 from specimenflow.paths import ROOT
 from specimenflow.paths import source_dir as _source_dir
-from specimenflow.replay.consumer import consume_inbox, mark_marts_available
+from specimenflow.replay.consumer import consume_stream, mark_marts_available
 from specimenflow.replay.producer import replay_labevents
 
 log = get_logger(__name__)
-
-DASHBOARD_QUERIES = {
-    "tat_percentiles": """
-        SELECT
-            percentile_cont(0.50) WITHIN GROUP (ORDER BY tat_minutes) AS p50,
-            percentile_cont(0.90) WITHIN GROUP (ORDER BY tat_minutes) AS p90,
-            percentile_cont(0.95) WITHIN GROUP (ORDER BY tat_minutes) AS p95,
-            count(*) AS n
-        FROM analytics_warehouse.fct_lab_event
-        WHERE tat_minutes IS NOT NULL
-    """,
-    "live_ops": """
-        SELECT events_in_window, stat_count, routine_count, sla_at_risk_count
-        FROM analytics_marts.mart_live_operations
-    """,
-    "dq_control": """
-        SELECT source_labevent_count, fact_labevent_count, critical_dq_in_marts,
-               duplicate_business_records, last_reconciliation_explainable
-        FROM analytics_marts.mart_data_quality
-    """,
-    "pipeline_health": """
-        SELECT p95_event_to_mart_seconds, freshness_lag_seconds, inbox_backlog
-        FROM analytics_marts.mart_pipeline_health
-    """,
-}
-
-
-def _scalar(conn, sql: str):
-    with conn.cursor() as cur:
-        cur.execute(sql)
-        row = cur.fetchone()
-        return row[0] if row else None
 
 
 def run_evidence(source: str = "demo") -> Path:
@@ -87,8 +55,8 @@ def run_evidence(source: str = "demo") -> Path:
         replay_labevents(conn, run_id, settings)
         replay_labevents(conn, run_id, settings)  # duplicate replay
         replay_labevents(conn, run_id, settings, extra_payloads=[malformed])
-        consume_stats = consume_inbox(conn, run_id)
-        consume_inbox(conn, run_id)  # restart/retry of empty backlog
+        consume_stats = consume_stream(conn, run_id, settings)
+        consume_stream(conn, run_id, settings)  # restart/retry of empty backlog
         conn.commit()
 
     run_dbt("run")

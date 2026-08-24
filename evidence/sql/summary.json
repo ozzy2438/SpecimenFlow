@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-08-24T08:07:51.197381+00:00",
+  "generated_at": "2026-08-24T08:25:23.439633+00:00",
   "query": "SELECT\n    t.test_label,\n    f.priority_code,\n    percentile_cont(0.50) WITHIN GROUP (ORDER BY f.tat_minutes) AS p50_tat_minutes,\n    percentile_cont(0.90) WITHIN GROUP (ORDER BY f.tat_minutes) AS p90_tat_minutes,\n    percentile_cont(0.95) WITHIN GROUP (ORDER BY f.tat_minutes) AS p95_tat_minutes,\n    count(*) AS result_count\nFROM warehouse.fct_lab_event f\nJOIN warehouse.dim_test t ON t.test_key = f.test_key\nWHERE f.tat_minutes IS NOT NULL\nGROUP BY t.test_label, f.priority_code\nORDER BY result_count DESC\nLIMIT 50",
   "index": "CREATE INDEX IF NOT EXISTS fct_lab_event_tat_cover_idx\n    ON warehouse.fct_lab_event (priority_code, test_key)\n    INCLUDE (tat_minutes)\n    WHERE tat_minutes IS NOT NULL",
   "before_path": "/Users/osmanorka/SpecimenFlow/evidence/sql/explain_before.txt",

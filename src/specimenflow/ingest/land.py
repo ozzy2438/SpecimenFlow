@@ -7,7 +7,6 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import boto3
-from botocore.exceptions import BotoCoreError, ClientError
 from tenacity import retry, stop_after_attempt, wait_exponential_jitter
 
 from specimenflow.config import Settings, get_settings
@@ -31,7 +30,7 @@ def sha256_file(path: Path) -> str:
 
 @retry(stop=stop_after_attempt(5), wait=wait_exponential_jitter(initial=0.5, max=8))
 def _put_object(client, bucket: str, key: str, path: Path) -> None:
-    extra = {"ChecksumAlgorithm": "SHA256"}
+    extra = {"ServerSideEncryption": "AES256"}
     client.upload_file(str(path), bucket, key, ExtraArgs=extra)
 
 
@@ -70,9 +69,12 @@ def land_files(
             try:
                 _put_object(client, cfg.s3_bucket, key, path)
                 landed["s3_key"] = key
-            except (BotoCoreError, ClientError) as exc:
+            except Exception as exc:  # noqa: BLE001 — local mode continues; kinesis mode fails
                 log.error("s3_land_failed", extra={"file": path.name, "error": str(exc)})
-                raise
+                if cfg.replay_mode == "kinesis":
+                    raise
+                landed["s3_error"] = str(exc)[:300]
+
         results.append(landed)
         log.info("landed_file", extra=landed)
     return results

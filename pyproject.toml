@@ -26,6 +26,9 @@ dev = [
 transform = [
   "dbt-postgres>=1.8,<1.10",
 ]
+aws = [
+  "botocore[crt]>=1.34",
+]
 
 [project.scripts]
 specimenflow = "specimenflow.cli:main"

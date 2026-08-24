@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     aws_region: str = "ap-southeast-2"
     aws_profile: str | None = "default"
     s3_bucket: str = ""
+    s3_stream_prefix: str = "stream/lab-events/"
+    s3_quarantine_prefix: str = "quarantine/lab-events/"
     kinesis_stream: str = "specimenflow-lab-events"
     secret_arn: str = ""
 
