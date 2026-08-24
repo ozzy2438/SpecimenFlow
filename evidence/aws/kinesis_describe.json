@@ -1,0 +1,22 @@
+{
+    "StreamDescriptionSummary": {
+        "StreamName": "specimenflow-lab-events",
+        "StreamARN": "arn:aws:kinesis:ap-southeast-2:016365604217:stream/specimenflow-lab-events",
+        "StreamStatus": "ACTIVE",
+        "StreamModeDetails": {
+            "StreamMode": "PROVISIONED"
+        },
+        "RetentionPeriodHours": 24,
+        "StreamCreationTimestamp": "2026-08-24T18:13:03+10:00",
+        "EnhancedMonitoring": [
+            {
+                "ShardLevelMetrics": []
+            }
+        ],
+        "EncryptionType": "KMS",
+        "KeyId": "alias/aws/kinesis",
+        "OpenShardCount": 1,
+        "ConsumerCount": 0,
+        "MaxRecordSizeInKiB": 1024
+    }
+}

@@ -1,0 +1,58 @@
+{"ts": "2026-08-24T14:28:35.054076+00:00", "level": "INFO", "logger": "specimenflow.ingest.land", "message": "landed_file", "file": "admissions.csv.gz", "bytes": 11072, "sha256": "910b9f160ffdf1e08ea673585393f347c773ccc87d66875c627584a903ae8493", "local_path": "data/raw/landed/20260824T142834Z/admissions.csv.gz", "s3_key": "raw/mimic-iv-demo/2.2/20260824T142834Z/admissions.csv.gz"}
+{"ts": "2026-08-24T14:28:35.124278+00:00", "level": "INFO", "logger": "specimenflow.ingest.land", "message": "landed_file", "file": "d_labitems.csv.gz", "bytes": 13520, "sha256": "72ea5f020469fd24543bd98ab3bd0a4f645a5a4b7802d9d52af20d736f9d76db", "local_path": "data/raw/landed/20260824T142834Z/d_labitems.csv.gz", "s3_key": "raw/mimic-iv-demo/2.2/20260824T142834Z/d_labitems.csv.gz"}
+{"ts": "2026-08-24T14:28:35.531363+00:00", "level": "INFO", "logger": "specimenflow.ingest.land", "message": "landed_file", "file": "labevents.csv.gz", "bytes": 1963979, "sha256": "d51a4cf1ea63245abe7d544b0d50a928e9ee2ec5eb9a5ce85500aed0bd6c6dfc", "local_path": "data/raw/landed/20260824T142834Z/labevents.csv.gz", "s3_key": "raw/mimic-iv-demo/2.2/20260824T142834Z/labevents.csv.gz"}
+{"ts": "2026-08-24T14:28:35.680814+00:00", "level": "INFO", "logger": "specimenflow.ingest.land", "message": "landed_file", "file": "microbiologyevents.csv.gz", "bytes": 80991, "sha256": "fa462443cc5777ebf9d833f71c67f2a89b4a074eb376320da70bed220e918ad4", "local_path": "data/raw/landed/20260824T142834Z/microbiologyevents.csv.gz", "s3_key": "raw/mimic-iv-demo/2.2/20260824T142834Z/microbiologyevents.csv.gz"}
+{"ts": "2026-08-24T14:28:35.751632+00:00", "level": "INFO", "logger": "specimenflow.ingest.land", "message": "landed_file", "file": "patients.csv.gz", "bytes": 1083, "sha256": "59dcc6cd8450ddf03ad32cc7d76e41caa4c9633541715987f590c74835cf6fae", "local_path": "data/raw/landed/20260824T142834Z/patients.csv.gz", "s3_key": "raw/mimic-iv-demo/2.2/20260824T142834Z/patients.csv.gz"}
+{"ts": "2026-08-24T14:28:35.818528+00:00", "level": "INFO", "logger": "specimenflow.ingest.land", "message": "landed_file", "file": "services.csv.gz", "bytes": 5072, "sha256": "28306d68e952fe2cc9ef6e60b0afda93c27d7a06bee8ef39e71ccc4de5ded793", "local_path": "data/raw/landed/20260824T142834Z/services.csv.gz", "s3_key": "raw/mimic-iv-demo/2.2/20260824T142834Z/services.csv.gz"}
+{"ts": "2026-08-24T14:28:35.898183+00:00", "level": "INFO", "logger": "specimenflow.ingest.land", "message": "landed_file", "file": "transfers.csv.gz", "bytes": 23480, "sha256": "41151539886d12d57159b65ffe4d7df5a7ef8ceb7cd113ea9a56fbfbfd78a87c", "local_path": "data/raw/landed/20260824T142834Z/transfers.csv.gz", "s3_key": "raw/mimic-iv-demo/2.2/20260824T142834Z/transfers.csv.gz"}
+[
+  {
+    "file": "admissions.csv.gz",
+    "bytes": 11072,
+    "sha256": "910b9f160ffdf1e08ea673585393f347c773ccc87d66875c627584a903ae8493",
+    "local_path": "data/raw/landed/20260824T142834Z/admissions.csv.gz",
+    "s3_key": "raw/mimic-iv-demo/2.2/20260824T142834Z/admissions.csv.gz"
+  },
+  {
+    "file": "d_labitems.csv.gz",
+    "bytes": 13520,
+    "sha256": "72ea5f020469fd24543bd98ab3bd0a4f645a5a4b7802d9d52af20d736f9d76db",
+    "local_path": "data/raw/landed/20260824T142834Z/d_labitems.csv.gz",
+    "s3_key": "raw/mimic-iv-demo/2.2/20260824T142834Z/d_labitems.csv.gz"
+  },
+  {
+    "file": "labevents.csv.gz",
+    "bytes": 1963979,
+    "sha256": "d51a4cf1ea63245abe7d544b0d50a928e9ee2ec5eb9a5ce85500aed0bd6c6dfc",
+    "local_path": "data/raw/landed/20260824T142834Z/labevents.csv.gz",
+    "s3_key": "raw/mimic-iv-demo/2.2/20260824T142834Z/labevents.csv.gz"
+  },
+  {
+    "file": "microbiologyevents.csv.gz",
+    "bytes": 80991,
+    "sha256": "fa462443cc5777ebf9d833f71c67f2a89b4a074eb376320da70bed220e918ad4",
+    "local_path": "data/raw/landed/20260824T142834Z/microbiologyevents.csv.gz",
+    "s3_key": "raw/mimic-iv-demo/2.2/20260824T142834Z/microbiologyevents.csv.gz"
+  },
+  {
+    "file": "patients.csv.gz",
+    "bytes": 1083,
+    "sha256": "59dcc6cd8450ddf03ad32cc7d76e41caa4c9633541715987f590c74835cf6fae",
+    "local_path": "data/raw/landed/20260824T142834Z/patients.csv.gz",
+    "s3_key": "raw/mimic-iv-demo/2.2/20260824T142834Z/patients.csv.gz"
+  },
+  {
+    "file": "services.csv.gz",
+    "bytes": 5072,
+    "sha256": "28306d68e952fe2cc9ef6e60b0afda93c27d7a06bee8ef39e71ccc4de5ded793",
+    "local_path": "data/raw/landed/20260824T142834Z/services.csv.gz",
+    "s3_key": "raw/mimic-iv-demo/2.2/20260824T142834Z/services.csv.gz"
+  },
+  {
+    "file": "transfers.csv.gz",
+    "bytes": 23480,
+    "sha256": "41151539886d12d57159b65ffe4d7df5a7ef8ceb7cd113ea9a56fbfbfd78a87c",
+    "local_path": "data/raw/landed/20260824T142834Z/transfers.csv.gz",
+    "s3_key": "raw/mimic-iv-demo/2.2/20260824T142834Z/transfers.csv.gz"
+  }
+]

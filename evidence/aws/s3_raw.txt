@@ -1,0 +1,7 @@
+2026-08-25 00:28:35      11072 raw/mimic-iv-demo/2.2/20260824T142834Z/admissions.csv.gz
+2026-08-25 00:28:36      13520 raw/mimic-iv-demo/2.2/20260824T142834Z/d_labitems.csv.gz
+2026-08-25 00:28:36    1963979 raw/mimic-iv-demo/2.2/20260824T142834Z/labevents.csv.gz
+2026-08-25 00:28:36      80991 raw/mimic-iv-demo/2.2/20260824T142834Z/microbiologyevents.csv.gz
+2026-08-25 00:28:36       1083 raw/mimic-iv-demo/2.2/20260824T142834Z/patients.csv.gz
+2026-08-25 00:28:36       5072 raw/mimic-iv-demo/2.2/20260824T142834Z/services.csv.gz
+2026-08-25 00:28:36      23480 raw/mimic-iv-demo/2.2/20260824T142834Z/transfers.csv.gz

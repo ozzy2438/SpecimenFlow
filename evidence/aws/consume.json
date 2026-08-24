@@ -1,0 +1,7 @@
+{"ts": "2026-08-24T14:28:43.282471+00:00", "level": "INFO", "logger": "specimenflow.db", "message": "applied_ddl", "path": "/Users/osmanorka/SpecimenFlow/warehouse/ddl/001_core.sql"}
+{"ts": "2026-08-24T14:28:43.285938+00:00", "level": "INFO", "logger": "specimenflow.replay.consumer", "message": "consume_done", "upserted": 0, "quarantined": 0, "errors": 0}
+{"ts": "2026-08-24T14:28:43.425282+00:00", "level": "INFO", "logger": "specimenflow.s3", "message": "listed_s3_prefix", "bucket": "specimenflow-raw-016365604217", "prefix": "stream/lab-events/", "count": 1}
+{"ts": "2026-08-24T14:28:43.587852+00:00", "level": "INFO", "logger": "specimenflow.s3", "message": "listed_s3_prefix", "bucket": "specimenflow-raw-016365604217", "prefix": "quarantine/lab-events/", "count": 0}
+{"ts": "2026-08-24T14:28:43.587970+00:00", "level": "INFO", "logger": "specimenflow.replay.consumer", "message": "consume_s3_done", "objects": 1, "upserted": 50, "quarantined": 0, "skipped": 0, "errors": 0, "rows": 50}
+{"ts": "2026-08-24T14:28:43.589360+00:00", "level": "INFO", "logger": "specimenflow.replay.consumer", "message": "consume_stream_done", "upserted": 50, "s3_objects": 1}
+{"run_id": "c3447716-461e-4e99-880b-7b58b4ef379e", "upserted": 50, "quarantined": 0, "errors": 0, "inbox": {"upserted": 0, "quarantined": 0, "errors": 0}, "s3": {"objects": 1, "upserted": 50, "quarantined": 0, "skipped": 0, "errors": 0, "rows": 50}}

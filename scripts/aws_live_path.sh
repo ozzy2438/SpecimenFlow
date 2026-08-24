@@ -75,7 +75,7 @@ PGPASSWORD="${POSTGRES_PASSWORD:-specimenflow}" psql \
   -p "${POSTGRES_PORT:-55470}" \
   -U "${POSTGRES_USER:-specimenflow}" \
   -d "${POSTGRES_DB:-warehouse}" \
-  -c "SELECT s3_key, row_count, ingested_at FROM ops.s3_object_ingest ORDER BY ingested_at DESC LIMIT 20;" \
+  -c "SELECT s3_key, row_count, processed_at FROM ops.s3_object_ingest ORDER BY processed_at DESC LIMIT 20;" \
   | tee evidence/aws/s3_object_ingest.txt
 
 echo "== kinesis + lambda evidence =="

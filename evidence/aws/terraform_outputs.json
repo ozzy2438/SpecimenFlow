@@ -29,6 +29,16 @@
     "type": "string",
     "value": "specimenflow-kinesis-to-s3"
   },
+  "pipeline_role_arn": {
+    "sensitive": false,
+    "type": "string",
+    "value": "arn:aws:iam::016365604217:role/specimenflow-pipeline"
+  },
+  "rds_endpoint": {
+    "sensitive": false,
+    "type": "string",
+    "value": null
+  },
   "raw_bucket": {
     "sensitive": false,
     "type": "string",

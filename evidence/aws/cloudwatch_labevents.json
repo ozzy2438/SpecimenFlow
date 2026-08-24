@@ -1,0 +1,16 @@
+{
+    "MetricDataResults": [
+        {
+            "Id": "accepted",
+            "Label": "LabEventsAccepted",
+            "Timestamps": [
+                "2026-08-25T00:28:00+10:00"
+            ],
+            "Values": [
+                50.0
+            ],
+            "StatusCode": "Complete"
+        }
+    ],
+    "Messages": []
+}
