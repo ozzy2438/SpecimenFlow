@@ -20,7 +20,7 @@ This is a demo-sized estate with production-standard controls. It is ready for a
 | Pytest | unit + integration against Postgres |
 | CI | ruff, pytest, dbt, Docker image builds. Integration tests use `warehouse_test` so they cannot wipe operator data. |
 | SQL optimisation | `EXPLAIN ANALYZE` before/after covering index under `evidence/sql/` |
-| Dashboards | Four Metabase boards; SQL catalog in `analytics/metabase/` |
+| Dashboards | Four Metabase boards live at http://localhost:3000; 11/11 catalog SQL and 11/11 Metabase API queries against 107,727 demo events |
 
 ## What is explicitly out of scope
 

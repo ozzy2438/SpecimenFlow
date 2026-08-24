@@ -2,7 +2,7 @@
 
 Captured 2026-08-24 during `terraform apply` with profile `default` in **ap-southeast-2**.
 
-A later `aws s3 cp` / Kinesis `PutRecords` in the same session failed because the AWS IAM Identity Center / `aws login` grant expired (`CreateOAuth2Token` / `INVALID_REQUEST`). Re-run `aws login` then:
+A later `aws s3 cp` / Kinesis `PutRecords` failed because the AWS IAM Identity Center / `aws login` grant expired (`CreateOAuth2Token` / `INVALID_REQUEST`). A subsequent `aws login --profile default` opened the console authorize URL but the pending authorization expired before the browser callback completed (session cannot complete an interactive AWS console login). Re-run `aws login` in a terminal you can use, then:
 
 ```bash
 export S3_BUCKET=specimenflow-raw-016365604217 AWS_REGION=ap-southeast-2
