@@ -1,3 +1,3 @@
-{"ts": "2026-08-24T14:28:36.324775+00:00", "level": "INFO", "logger": "specimenflow.db", "message": "applied_ddl", "path": "/Users/osmanorka/SpecimenFlow/warehouse/ddl/001_core.sql"}
-{"ts": "2026-08-24T14:28:36.530724+00:00", "level": "INFO", "logger": "specimenflow.replay.producer", "message": "replay_done", "emitted": 50, "mode": "kinesis"}
-{"run_id": "61853eb4-554d-42a7-9d3b-c06959d72aec", "emitted": 50}
+{"ts": "2026-08-24T14:35:30.741247+00:00", "level": "INFO", "logger": "specimenflow.db", "message": "applied_ddl", "path": "/Users/osmanorka/SpecimenFlow/warehouse/ddl/001_core.sql"}
+{"ts": "2026-08-24T14:35:30.961627+00:00", "level": "INFO", "logger": "specimenflow.replay.producer", "message": "replay_done", "emitted": 50, "mode": "kinesis"}
+{"run_id": "56dbfa60-a6df-40c8-af64-01f3614b7ab7", "emitted": 50}

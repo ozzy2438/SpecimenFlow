@@ -1,222 +1,37 @@
 [0m[1mdata.archive_file.kinesis_lambda: Reading...[0m[0m
 [0m[1mdata.archive_file.kinesis_lambda: Read complete after 0s [id=3b0e337323cd868205f037013c98f1446138c181][0m
 [0m[1maws_secretsmanager_secret.warehouse: Refreshing state... [id=arn:aws:secretsmanager:ap-southeast-2:016365604217:secret:specimenflow/warehouse-8ULDmQ][0m
-[0m[1mdata.aws_caller_identity.current: Reading...[0m[0m
-[0m[1maws_kinesis_stream.lab_events: Refreshing state... [id=arn:aws:kinesis:ap-southeast-2:016365604217:stream/specimenflow-lab-events][0m
 [0m[1maws_cloudwatch_log_group.lambda: Refreshing state... [id=/aws/lambda/specimenflow-kinesis-to-s3][0m
-[0m[1maws_ecr_repository.pipeline: Refreshing state... [id=specimenflow-pipeline][0m
+[0m[1mdata.aws_caller_identity.current: Reading...[0m[0m
 [0m[1maws_iam_role.lambda_kinesis: Refreshing state... [id=specimenflow-kinesis-lambda][0m
+[0m[1maws_ecr_repository.pipeline: Refreshing state... [id=specimenflow-pipeline][0m
+[0m[1maws_kinesis_stream.lab_events: Refreshing state... [id=arn:aws:kinesis:ap-southeast-2:016365604217:stream/specimenflow-lab-events][0m
 [0m[1mdata.aws_caller_identity.current: Read complete after 0s [id=016365604217][0m
 [0m[1mdata.aws_iam_policy_document.pipeline_assume: Reading...[0m[0m
 [0m[1mdata.aws_iam_policy_document.pipeline_assume: Read complete after 0s [id=4164709457][0m
 [0m[1maws_s3_bucket.raw: Refreshing state... [id=specimenflow-raw-016365604217][0m
+[0m[1maws_iam_role.pipeline: Refreshing state... [id=specimenflow-pipeline][0m
 [0m[1maws_secretsmanager_secret_version.warehouse: Refreshing state... [id=arn:aws:secretsmanager:ap-southeast-2:016365604217:secret:specimenflow/warehouse-8ULDmQ|terraform-20260824081305286300000002][0m
 [0m[1maws_cloudwatch_metric_alarm.kinesis_iterator_age: Refreshing state... [id=specimenflow-kinesis-iterator-age][0m
+[0m[1maws_s3_bucket_policy.raw_tls: Refreshing state... [id=specimenflow-raw-016365604217][0m
 [0m[1maws_s3_bucket_versioning.raw: Refreshing state... [id=specimenflow-raw-016365604217][0m
 [0m[1maws_s3_bucket_server_side_encryption_configuration.raw: Refreshing state... [id=specimenflow-raw-016365604217][0m
 [0m[1maws_s3_bucket_public_access_block.raw: Refreshing state... [id=specimenflow-raw-016365604217][0m
 [0m[1maws_s3_bucket_lifecycle_configuration.raw: Refreshing state... [id=specimenflow-raw-016365604217][0m
-[0m[1maws_iam_role_policy.lambda_kinesis: Refreshing state... [id=specimenflow-kinesis-lambda:specimenflow-kinesis-lambda][0m
 [0m[1maws_iam_role_policy_attachment.lambda_basic: Refreshing state... [id=specimenflow-kinesis-lambda-20260824081307246400000003][0m
+[0m[1maws_iam_role_policy.lambda_kinesis: Refreshing state... [id=specimenflow-kinesis-lambda:specimenflow-kinesis-lambda][0m
+[0m[1maws_iam_role_policy.pipeline: Refreshing state... [id=specimenflow-pipeline:specimenflow-pipeline][0m
 [0m[1maws_lambda_function.kinesis_to_s3: Refreshing state... [id=specimenflow-kinesis-to-s3][0m
 [0m[1maws_cloudwatch_dashboard.ops: Refreshing state... [id=specimenflow-ops][0m
 [0m[1maws_cloudwatch_metric_alarm.lambda_errors: Refreshing state... [id=specimenflow-kinesis-lambda-errors][0m
 [0m[1maws_lambda_event_source_mapping.kinesis: Refreshing state... [id=166af03e-4912-4982-9769-565d636ff1cf][0m
 
-Terraform used the selected providers to generate the following execution
-plan. Resource actions are indicated with the following symbols:
-  [32m+[0m create[0m
-  [33m~[0m update in-place[0m
+[0m[1m[32mNo changes.[0m[1m Your infrastructure matches the configuration.[0m
 
-Terraform will perform the following actions:
-
-[1m  # aws_iam_role.pipeline[0m will be created
-[0m  [32m+[0m[0m resource "aws_iam_role" "pipeline" {
-      [32m+[0m[0m arn                   = (known after apply)
-      [32m+[0m[0m assume_role_policy    = jsonencode(
-            {
-              [32m+[0m[0m Statement = [
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action    = "sts:AssumeRole"
-                      [32m+[0m[0m Effect    = "Allow"
-                      [32m+[0m[0m Principal = {
-                          [32m+[0m[0m AWS = "arn:aws:iam::016365604217:root"
-                        }
-                    },
-                ]
-              [32m+[0m[0m Version   = "2012-10-17"
-            }
-        )
-      [32m+[0m[0m create_date           = (known after apply)
-      [32m+[0m[0m force_detach_policies = false
-      [32m+[0m[0m id                    = (known after apply)
-      [32m+[0m[0m managed_policy_arns   = (known after apply)
-      [32m+[0m[0m max_session_duration  = 3600
-      [32m+[0m[0m name                  = "specimenflow-pipeline"
-      [32m+[0m[0m name_prefix           = (known after apply)
-      [32m+[0m[0m path                  = "/"
-      [32m+[0m[0m tags                  = {
-          [32m+[0m[0m "Project" = "specimenflow"
-        }
-      [32m+[0m[0m tags_all              = {
-          [32m+[0m[0m "Project" = "specimenflow"
-        }
-      [32m+[0m[0m unique_id             = (known after apply)
-
-      [32m+[0m[0m inline_policy (known after apply)
-    }
-
-[1m  # aws_iam_role_policy.pipeline[0m will be created
-[0m  [32m+[0m[0m resource "aws_iam_role_policy" "pipeline" {
-      [32m+[0m[0m id          = (known after apply)
-      [32m+[0m[0m name        = "specimenflow-pipeline"
-      [32m+[0m[0m name_prefix = (known after apply)
-      [32m+[0m[0m policy      = jsonencode(
-            {
-              [32m+[0m[0m Statement = [
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action   = [
-                          [32m+[0m[0m "s3:PutObject",
-                          [32m+[0m[0m "s3:AbortMultipartUpload",
-                        ]
-                      [32m+[0m[0m Effect   = "Allow"
-                      [32m+[0m[0m Resource = [
-                          [32m+[0m[0m "arn:aws:s3:::specimenflow-raw-016365604217/raw/*",
-                        ]
-                      [32m+[0m[0m Sid      = "RawLand"
-                    },
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action   = [
-                          [32m+[0m[0m "s3:GetObject",
-                        ]
-                      [32m+[0m[0m Effect   = "Allow"
-                      [32m+[0m[0m Resource = [
-                          [32m+[0m[0m "arn:aws:s3:::specimenflow-raw-016365604217/raw/*",
-                          [32m+[0m[0m "arn:aws:s3:::specimenflow-raw-016365604217/stream/*",
-                          [32m+[0m[0m "arn:aws:s3:::specimenflow-raw-016365604217/quarantine/*",
-                        ]
-                      [32m+[0m[0m Sid      = "StreamRead"
-                    },
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action    = [
-                          [32m+[0m[0m "s3:ListBucket",
-                        ]
-                      [32m+[0m[0m Condition = {
-                          [32m+[0m[0m StringLike = {
-                              [32m+[0m[0m "s3:prefix" = [
-                                  [32m+[0m[0m "raw/*",
-                                  [32m+[0m[0m "stream/*",
-                                  [32m+[0m[0m "quarantine/*",
-                                ]
-                            }
-                        }
-                      [32m+[0m[0m Effect    = "Allow"
-                      [32m+[0m[0m Resource  = "arn:aws:s3:::specimenflow-raw-016365604217"
-                      [32m+[0m[0m Sid       = "ListBucket"
-                    },
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action   = [
-                          [32m+[0m[0m "kinesis:PutRecord",
-                          [32m+[0m[0m "kinesis:PutRecords",
-                          [32m+[0m[0m "kinesis:DescribeStream",
-                          [32m+[0m[0m "kinesis:DescribeStreamSummary",
-                          [32m+[0m[0m "kinesis:ListShards",
-                        ]
-                      [32m+[0m[0m Effect   = "Allow"
-                      [32m+[0m[0m Resource = "arn:aws:kinesis:ap-southeast-2:016365604217:stream/specimenflow-lab-events"
-                      [32m+[0m[0m Sid      = "KinesisPut"
-                    },
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action   = [
-                          [32m+[0m[0m "secretsmanager:GetSecretValue",
-                          [32m+[0m[0m "secretsmanager:DescribeSecret",
-                        ]
-                      [32m+[0m[0m Effect   = "Allow"
-                      [32m+[0m[0m Resource = "arn:aws:secretsmanager:ap-southeast-2:016365604217:secret:specimenflow/warehouse-8ULDmQ"
-                      [32m+[0m[0m Sid      = "WarehouseSecret"
-                    },
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action   = [
-                          [32m+[0m[0m "ecr:GetAuthorizationToken",
-                        ]
-                      [32m+[0m[0m Effect   = "Allow"
-                      [32m+[0m[0m Resource = "*"
-                      [32m+[0m[0m Sid      = "EcrAuth"
-                    },
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action   = [
-                          [32m+[0m[0m "ecr:BatchCheckLayerAvailability",
-                          [32m+[0m[0m "ecr:GetDownloadUrlForLayer",
-                          [32m+[0m[0m "ecr:BatchGetImage",
-                          [32m+[0m[0m "ecr:PutImage",
-                          [32m+[0m[0m "ecr:InitiateLayerUpload",
-                          [32m+[0m[0m "ecr:UploadLayerPart",
-                          [32m+[0m[0m "ecr:CompleteLayerUpload",
-                        ]
-                      [32m+[0m[0m Effect   = "Allow"
-                      [32m+[0m[0m Resource = "arn:aws:ecr:ap-southeast-2:016365604217:repository/specimenflow-pipeline"
-                      [32m+[0m[0m Sid      = "EcrPush"
-                    },
-                ]
-              [32m+[0m[0m Version   = "2012-10-17"
-            }
-        )
-      [32m+[0m[0m role        = (known after apply)
-    }
-
-[1m  # aws_lambda_function.kinesis_to_s3[0m will be updated in-place
-[0m  [33m~[0m[0m resource "aws_lambda_function" "kinesis_to_s3" {
-        id                             = "specimenflow-kinesis-to-s3"
-      [33m~[0m[0m last_modified                  = "2026-08-24T08:13:23.587+0000" -> (known after apply)
-      [33m~[0m[0m source_code_hash               = "aq1ipVn1GPT+Byyi2cGLfOHWCWT0T8jih5xLcKpRxug=" [33m->[0m[0m "PfHxuc/f8CDAosOiGz3Quh6MX8Z/1GC/RRHpt0iIZRo="
-        tags                           = {}
-        [90m# (27 unchanged attributes hidden)[0m[0m
-
-        [90m# (4 unchanged blocks hidden)[0m[0m
-    }
-
-[1m  # aws_s3_bucket_policy.raw_tls[0m will be created
-[0m  [32m+[0m[0m resource "aws_s3_bucket_policy" "raw_tls" {
-      [32m+[0m[0m bucket = "specimenflow-raw-016365604217"
-      [32m+[0m[0m id     = (known after apply)
-      [32m+[0m[0m policy = jsonencode(
-            {
-              [32m+[0m[0m Statement = [
-                  [32m+[0m[0m {
-                      [32m+[0m[0m Action    = "s3:*"
-                      [32m+[0m[0m Condition = {
-                          [32m+[0m[0m Bool = {
-                              [32m+[0m[0m "aws:SecureTransport" = "false"
-                            }
-                        }
-                      [32m+[0m[0m Effect    = "Deny"
-                      [32m+[0m[0m Principal = "*"
-                      [32m+[0m[0m Resource  = [
-                          [32m+[0m[0m "arn:aws:s3:::specimenflow-raw-016365604217",
-                          [32m+[0m[0m "arn:aws:s3:::specimenflow-raw-016365604217/*",
-                        ]
-                      [32m+[0m[0m Sid       = "DenyInsecureTransport"
-                    },
-                ]
-              [32m+[0m[0m Version   = "2012-10-17"
-            }
-        )
-    }
-
-[1mPlan:[0m [0m3 to add, 1 to change, 0 to destroy.
-
-Changes to Outputs:
-  [32m+[0m[0m pipeline_role_arn  = (known after apply)
-[0m[1maws_s3_bucket_policy.raw_tls: Creating...[0m[0m
-[0m[1maws_iam_role.pipeline: Creating...[0m[0m
-[0m[1maws_lambda_function.kinesis_to_s3: Modifying... [id=specimenflow-kinesis-to-s3][0m[0m
-[0m[1maws_s3_bucket_policy.raw_tls: Creation complete after 1s [id=specimenflow-raw-016365604217][0m
-[0m[1maws_iam_role.pipeline: Creation complete after 2s [id=specimenflow-pipeline][0m
-[0m[1maws_iam_role_policy.pipeline: Creating...[0m[0m
-[0m[1maws_iam_role_policy.pipeline: Creation complete after 1s [id=specimenflow-pipeline:specimenflow-pipeline][0m
-[0m[1maws_lambda_function.kinesis_to_s3: Modifications complete after 6s [id=specimenflow-kinesis-to-s3][0m
+[0mTerraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
 [0m[1m[32m
-Apply complete! Resources: 3 added, 1 changed, 0 destroyed.[0m
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.[0m
 [0m[1m[32m
 Outputs:
 
