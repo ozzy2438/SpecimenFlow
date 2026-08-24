@@ -1,0 +1,157 @@
+name: specimenflow
+
+x-postgres-env: &postgres-env
+  POSTGRES_USER: ${POSTGRES_USER:-specimenflow}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-specimenflow}
+
+x-app-env: &app-env
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+  POSTGRES_USER: ${POSTGRES_USER:-specimenflow}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-specimenflow}
+  POSTGRES_DB: ${POSTGRES_DB:-warehouse}
+  SPECIMENFLOW_ENV: local
+  REPLAY_MODE: ${REPLAY_MODE:-local}
+  AWS_REGION: ${AWS_REGION:-ap-southeast-2}
+  S3_BUCKET: ${S3_BUCKET:-}
+  KINESIS_STREAM: ${KINESIS_STREAM:-specimenflow-lab-events}
+  DATA_DIR: /data/raw
+  DBT_PROFILES_DIR: /app/transform
+  PYTHONPATH: /opt/airflow/src:/app/src
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      <<: *postgres-env
+      POSTGRES_DB: ${POSTGRES_DB:-warehouse}
+    ports:
+      - "${POSTGRES_PORT:-55470}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./warehouse/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-specimenflow} -d ${POSTGRES_DB:-warehouse}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  pipeline:
+    build: .
+    image: specimenflow-pipeline:local
+    environment:
+      <<: *app-env
+    volumes:
+      - ./data:/data
+      - ./evidence:/app/evidence
+      - ./transform:/app/transform
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles: ["tools"]
+
+  metabase:
+    image: metabase/metabase:v0.51.2
+    ports:
+      - "${METABASE_PORT:-3000}:3000"
+    environment:
+      MB_DB_TYPE: postgres
+      MB_DB_DBNAME: ${METABASE_DB:-metabase}
+      MB_DB_PORT: 5432
+      MB_DB_USER: ${POSTGRES_USER:-specimenflow}
+      MB_DB_PASS: ${POSTGRES_PASSWORD:-specimenflow}
+      MB_DB_HOST: postgres
+      JAVA_TIMEZONE: Australia/Sydney
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:3000/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+    restart: unless-stopped
+
+  airflow-init:
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
+    image: specimenflow-airflow:local
+    user: "50000:0"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *app-env
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER:-specimenflow}:${POSTGRES_PASSWORD:-specimenflow}@postgres:5432/${AIRFLOW_DB:-airflow}
+      AIRFLOW__CORE__FERNET_KEY: "81HqDbkqNAasgmKghLW6ANiHBdpLqslFZ9mLp9Tih7s="
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "true"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+      _AIRFLOW_DB_MIGRATE: "true"
+      _AIRFLOW_WWW_USER_CREATE: "true"
+      _AIRFLOW_WWW_USER_USERNAME: airflow
+      _AIRFLOW_WWW_USER_PASSWORD: airflow
+    volumes: &airflow-volumes
+      - ./orchestrate/dags:/opt/airflow/dags
+      - ./src:/opt/airflow/src
+      - ./transform:/opt/airflow/transform
+      - ./warehouse:/opt/airflow/warehouse
+      - ./data:/data
+      - airflow_logs:/opt/airflow/logs
+    entrypoint: /bin/bash
+    command: -c "airflow db migrate && airflow users create --username airflow --password airflow --firstname Specimen --lastname Flow --role Admin --email airflow@specimenflow.local || true"
+    restart: "no"
+
+  airflow-webserver:
+    image: specimenflow-airflow:local
+    user: "50000:0"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      airflow-init:
+        condition: service_completed_successfully
+    environment:
+      <<: *app-env
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER:-specimenflow}:${POSTGRES_PASSWORD:-specimenflow}@postgres:5432/${AIRFLOW_DB:-airflow}
+      AIRFLOW__CORE__FERNET_KEY: "81HqDbkqNAasgmKghLW6ANiHBdpLqslFZ9mLp9Tih7s="
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__WEBSERVER__SECRET_KEY: specimenflow-dev-secret
+    volumes: *airflow-volumes
+    ports:
+      - "${AIRFLOW_PORT:-8080}:8080"
+    command: webserver
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 40s
+    restart: unless-stopped
+
+  airflow-scheduler:
+    image: specimenflow-airflow:local
+    user: "50000:0"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      airflow-init:
+        condition: service_completed_successfully
+    environment:
+      <<: *app-env
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER:-specimenflow}:${POSTGRES_PASSWORD:-specimenflow}@postgres:5432/${AIRFLOW_DB:-airflow}
+      AIRFLOW__CORE__FERNET_KEY: "81HqDbkqNAasgmKghLW6ANiHBdpLqslFZ9mLp9Tih7s="
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    volumes: *airflow-volumes
+    command: scheduler
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  airflow_logs:

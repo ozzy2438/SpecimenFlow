@@ -1,0 +1,40 @@
+[0m[1mdata.archive_file.kinesis_lambda: Reading...[0m[0m
+[0m[1mdata.archive_file.kinesis_lambda: Read complete after 0s [id=8c8583a89d15318595ad7c4c70c7e9f930e719e6][0m
+[0m[1mdata.aws_caller_identity.current: Reading...[0m[0m
+[0m[1maws_secretsmanager_secret.warehouse: Refreshing state... [id=arn:aws:secretsmanager:ap-southeast-2:016365604217:secret:specimenflow/warehouse-8ULDmQ][0m
+[0m[1maws_cloudwatch_log_group.lambda: Refreshing state... [id=/aws/lambda/specimenflow-kinesis-to-s3][0m
+[0m[1maws_ecr_repository.pipeline: Refreshing state... [id=specimenflow-pipeline][0m
+[0m[1maws_iam_role.lambda_kinesis: Refreshing state... [id=specimenflow-kinesis-lambda][0m
+[0m[1maws_kinesis_stream.lab_events: Refreshing state... [id=arn:aws:kinesis:ap-southeast-2:016365604217:stream/specimenflow-lab-events][0m
+[0m[1mdata.aws_caller_identity.current: Read complete after 0s [id=016365604217][0m
+[0m[1maws_s3_bucket.raw: Refreshing state... [id=specimenflow-raw-016365604217][0m
+[0m[1maws_secretsmanager_secret_version.warehouse: Refreshing state... [id=arn:aws:secretsmanager:ap-southeast-2:016365604217:secret:specimenflow/warehouse-8ULDmQ|terraform-20260824081305286300000002][0m
+[0m[1maws_cloudwatch_metric_alarm.kinesis_iterator_age: Refreshing state... [id=specimenflow-kinesis-iterator-age][0m
+[0m[1maws_s3_bucket_versioning.raw: Refreshing state... [id=specimenflow-raw-016365604217][0m
+[0m[1maws_s3_bucket_public_access_block.raw: Refreshing state... [id=specimenflow-raw-016365604217][0m
+[0m[1maws_s3_bucket_server_side_encryption_configuration.raw: Refreshing state... [id=specimenflow-raw-016365604217][0m
+[0m[1maws_s3_bucket_lifecycle_configuration.raw: Refreshing state... [id=specimenflow-raw-016365604217][0m
+[0m[1maws_iam_role_policy.lambda_kinesis: Refreshing state... [id=specimenflow-kinesis-lambda:specimenflow-kinesis-lambda][0m
+[0m[1maws_iam_role_policy_attachment.lambda_basic: Refreshing state... [id=specimenflow-kinesis-lambda-20260824081307246400000003][0m
+[0m[1maws_lambda_function.kinesis_to_s3: Refreshing state... [id=specimenflow-kinesis-to-s3][0m
+[0m[1maws_cloudwatch_dashboard.ops: Refreshing state... [id=specimenflow-ops][0m
+[0m[1maws_cloudwatch_metric_alarm.lambda_errors: Refreshing state... [id=specimenflow-kinesis-lambda-errors][0m
+[0m[1maws_lambda_event_source_mapping.kinesis: Refreshing state... [id=166af03e-4912-4982-9769-565d636ff1cf][0m
+
+[0m[1m[32mNo changes.[0m[1m Your infrastructure matches the configuration.[0m
+
+[0mTerraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+[0m[1m[32m
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+[0m[0m[1m[32m
+Outputs:
+
+[0maccount_id = "016365604217"
+aws_region = "ap-southeast-2"
+ecr_repository = "016365604217.dkr.ecr.ap-southeast-2.amazonaws.com/specimenflow-pipeline"
+kinesis_stream = "specimenflow-lab-events"
+kinesis_stream_arn = "arn:aws:kinesis:ap-southeast-2:016365604217:stream/specimenflow-lab-events"
+lambda_function = "specimenflow-kinesis-to-s3"
+raw_bucket = "specimenflow-raw-016365604217"
+secret_arn = "arn:aws:secretsmanager:ap-southeast-2:016365604217:secret:specimenflow/warehouse-8ULDmQ"

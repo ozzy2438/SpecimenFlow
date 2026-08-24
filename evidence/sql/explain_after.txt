@@ -1,0 +1,28 @@
+Limit  (cost=17134.71..17134.83 rows=50 width=51) (actual time=234.372..234.388 rows=50 loops=1)
+  Buffers: shared hit=16 read=528, temp read=431 written=432
+  ->  Sort  (cost=17134.71..17143.48 rows=3510 width=51) (actual time=234.369..234.380 rows=50 loops=1)
+        Sort Key: (count(*)) DESC
+        Sort Method: top-N heapsort  Memory: 33kB
+        Buffers: shared hit=16 read=528, temp read=431 written=432
+        ->  GroupAggregate  (cost=15356.45..17018.11 rows=3510 width=51) (actual time=138.414..233.917 rows=709 loops=1)
+              Group Key: t.test_label, f.priority_code
+              Buffers: shared hit=16 read=528, temp read=431 written=432
+              ->  Sort  (cost=15356.45..15623.16 rows=106682 width=23) (actual time=138.275..158.547 rows=106735 loops=1)
+                    Sort Key: t.test_label, f.priority_code
+                    Sort Method: external merge  Disk: 3448kB
+                    Buffers: shared hit=16 read=528, temp read=431 written=432
+                    ->  Hash Join  (cost=51.91..4255.93 rows=106682 width=23) (actual time=0.732..60.695 rows=106735 loops=1)
+                          Hash Cond: (f.test_key = t.test_key)
+                          Buffers: shared hit=16 read=528
+                          ->  Index Only Scan using fct_lab_event_tat_cover_idx on fct_lab_event f  (cost=0.42..3923.66 rows=106682 width=14) (actual time=0.101..34.450 rows=106735 loops=1)
+                                Heap Fetches: 0
+                                Buffers: shared hit=1 read=528
+                          ->  Hash  (cost=31.22..31.22 rows=1622 width=17) (actual time=0.613..0.614 rows=1622 loops=1)
+                                Buckets: 2048  Batches: 1  Memory Usage: 97kB
+                                Buffers: shared hit=15
+                                ->  Seq Scan on dim_test t  (cost=0.00..31.22 rows=1622 width=17) (actual time=0.009..0.258 rows=1622 loops=1)
+                                      Buffers: shared hit=15
+Planning:
+  Buffers: shared hit=44 read=1
+Planning Time: 0.944 ms
+Execution Time: 235.057 ms

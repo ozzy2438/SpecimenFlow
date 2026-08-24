@@ -1,0 +1,23 @@
+specimenflow:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('POSTGRES_HOST', 'localhost') }}"
+      user: "{{ env_var('POSTGRES_USER', 'specimenflow') }}"
+      password: "{{ env_var('POSTGRES_PASSWORD', 'specimenflow') }}"
+      port: "{{ env_var('POSTGRES_PORT', '55470') | as_number }}"
+      dbname: "{{ env_var('POSTGRES_DB', 'warehouse') }}"
+      schema: analytics
+      threads: 4
+      sslmode: prefer
+    ci:
+      type: postgres
+      host: "{{ env_var('POSTGRES_HOST', 'localhost') }}"
+      user: "{{ env_var('POSTGRES_USER', 'specimenflow') }}"
+      password: "{{ env_var('POSTGRES_PASSWORD', 'specimenflow') }}"
+      port: "{{ env_var('POSTGRES_PORT', '55470') | as_number }}"
+      dbname: "{{ env_var('POSTGRES_DB', 'warehouse') }}"
+      schema: analytics
+      threads: 2
+      sslmode: disable

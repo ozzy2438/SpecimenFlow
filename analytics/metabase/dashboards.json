@@ -1,0 +1,55 @@
+{
+  "collection": "SpecimenFlow",
+  "dashboards": [
+    "Live Laboratory Operations",
+    "Turnaround & Bottleneck Analysis",
+    "Data Quality Control Centre",
+    "Operational Self-Service Analytics"
+  ],
+  "questions": [
+    {
+      "name": "P50/P90/P95 TAT by priority",
+      "dashboard": "Turnaround & Bottleneck Analysis"
+    },
+    {
+      "name": "SLA breaches by test",
+      "dashboard": "Turnaround & Bottleneck Analysis"
+    },
+    {
+      "name": "Live laboratory operations",
+      "dashboard": "Live Laboratory Operations"
+    },
+    {
+      "name": "STAT vs ROUTINE workload",
+      "dashboard": "Live Laboratory Operations"
+    },
+    {
+      "name": "SLA at risk",
+      "dashboard": "Live Laboratory Operations"
+    },
+    {
+      "name": "Data quality control centre",
+      "dashboard": "Data Quality Control Centre"
+    },
+    {
+      "name": "Rejected / quarantined records",
+      "dashboard": "Data Quality Control Centre"
+    },
+    {
+      "name": "Reconciliation status",
+      "dashboard": "Data Quality Control Centre"
+    },
+    {
+      "name": "Pipeline freshness",
+      "dashboard": "Operational Self-Service Analytics"
+    },
+    {
+      "name": "Test volume by day",
+      "dashboard": "Operational Self-Service Analytics"
+    },
+    {
+      "name": "Self-service TAT mart",
+      "dashboard": "Operational Self-Service Analytics"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+# Secrets and local env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+.coverage
+htmlcov/
+
+# dbt
+transform/target/
+transform/dbt_packages/
+transform/logs/
+transform/.user.yml
+
+# Data (never commit MIMIC extracts or patient-level files)
+data/raw/
+data/tmp/
+*.csv.gz
+!tests/fixtures/**/*.csv
+
+# Evidence working copies (committed evidence lives in evidence/)
+evidence/_scratch/
+
+# Terraform
+infra/terraform/.terraform/
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.*
+infra/terraform/*.tfplan
+infra/terraform/tfplan
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Docker / Airflow
+.docker/
+orchestrate/logs/
+orchestrate/airflow.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Lambda build
+infra/lambda/build/
+infra/lambda/*.zip
+
+# Local toolchain
+.tools/

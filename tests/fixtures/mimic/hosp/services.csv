@@ -1,0 +1,3 @@
+subject_id,hadm_id,transfertime,prev_service,curr_service
+10000032,20000001,2180-01-01 08:00:00,,MED
+10000033,20000002,2180-02-10 09:30:00,,CMED

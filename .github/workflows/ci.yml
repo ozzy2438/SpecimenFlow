@@ -1,0 +1,64 @@
+# CI — lint, unit+integration tests, dbt parse/run/test on fixtures, Docker build.
+
+name: ci
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  lint-test-dbt:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: specimenflow
+          POSTGRES_PASSWORD: specimenflow
+          POSTGRES_DB: warehouse
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U specimenflow -d warehouse"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: specimenflow
+      POSTGRES_PASSWORD: specimenflow
+      POSTGRES_DB: warehouse
+      DBT_PROFILES_DIR: transform
+      PYTHONPATH: src
+      REPLAY_MODE: local
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -e ".[dev,transform]"
+      - name: Lint
+        run: ruff check src tests orchestrate analytics
+      - name: Unit tests
+        run: pytest tests -m "not integration"
+      - name: Migrate + fixture pipeline + dbt
+        run: |
+          specimenflow migrate
+          specimenflow run-all --source fixtures
+          dbt parse --project-dir transform
+      - name: Integration tests
+        run: pytest tests -m integration
+      - name: dbt tests
+        run: dbt test --project-dir transform
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build pipeline image
+        run: docker build -t specimenflow-pipeline:${{ github.sha }} .
+      - name: Build Airflow image
+        run: docker build -f Dockerfile.airflow -t specimenflow-airflow:${{ github.sha }} .

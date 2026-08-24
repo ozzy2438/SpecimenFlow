@@ -1,0 +1,24 @@
+version: 2
+
+sources:
+  - name: mimic_raw
+    schema: raw
+    tables:
+      - name: mimic_labevents
+      - name: mimic_d_labitems
+      - name: mimic_admissions
+      - name: mimic_transfers
+      - name: mimic_services
+      - name: mimic_patients
+      - name: stream_lab_events
+      - name: stream_inbox
+
+  - name: ops
+    schema: ops
+    tables:
+      - name: ingest_run
+      - name: load_audit
+      - name: quarantine_lab_event
+      - name: reconciliation
+      - name: pipeline_watermark
+      - name: event_latency

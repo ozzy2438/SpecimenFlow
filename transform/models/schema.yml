@@ -1,0 +1,79 @@
+version: 2
+
+models:
+  - name: dim_encounter
+    description: Hospital encounters (MIMIC admissions).
+    columns:
+      - name: encounter_key
+        tests: [unique, not_null]
+      - name: hadm_id
+        tests: [unique, not_null]
+
+  - name: dim_test
+    description: Laboratory test dictionary from d_labitems.
+    columns:
+      - name: test_key
+        tests: [unique, not_null]
+      - name: itemid
+        tests: [not_null]
+
+  - name: dim_specimen
+    columns:
+      - name: specimen_key
+        tests: [unique, not_null]
+
+  - name: dim_location
+    columns:
+      - name: location_key
+        tests: [unique, not_null]
+
+  - name: dim_service
+    columns:
+      - name: service_key
+        tests: [unique, not_null]
+
+  - name: dim_priority
+    columns:
+      - name: priority_code
+        tests: [unique, not_null]
+
+  - name: fct_lab_event
+    description: One row per laboratory measurement after critical DQ filters.
+    columns:
+      - name: labevent_id
+        tests: [unique, not_null]
+      - name: specimen_key
+        tests: [not_null]
+      - name: test_key
+        tests: [not_null]
+      - name: priority_code
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['STAT', 'ROUTINE', 'UNKNOWN']
+      - name: source_event_time
+        tests: [not_null]
+      - name: replay_event_time
+        tests: [not_null]
+      - name: ingested_at
+        tests: [not_null]
+      - name: warehouse_available_at
+        tests: [not_null]
+
+  - name: mart_lab_turnaround
+    description: Historical TAT percentiles by day, test, priority, and location.
+  - name: mart_live_operations
+    description: Current operational snapshot over the replay window.
+  - name: mart_data_quality
+    description: Source-to-target DQ control numbers. critical_dq_in_marts must be 0.
+    columns:
+      - name: critical_dq_in_marts
+        tests:
+          - accepted_values:
+              values: [0]
+      - name: duplicate_business_records
+        tests:
+          - accepted_values:
+              values: [0]
+  - name: mart_pipeline_health
+    description: Freshness, latency, backlog, and failed runs.

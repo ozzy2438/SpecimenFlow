@@ -1,0 +1,29 @@
+Limit  (cost=17361.84..17361.96 rows=50 width=51) (actual time=382.123..382.138 rows=50 loops=1)
+  Buffers: shared hit=32 read=3055 written=1570, temp read=431 written=432
+  ->  Sort  (cost=17361.84..17370.61 rows=3510 width=51) (actual time=382.121..382.130 rows=50 loops=1)
+        Sort Key: (count(*)) DESC
+        Sort Method: top-N heapsort  Memory: 33kB
+        Buffers: shared hit=32 read=3055 written=1570, temp read=431 written=432
+        ->  GroupAggregate  (cost=15583.37..17245.24 rows=3510 width=51) (actual time=301.698..381.770 rows=709 loops=1)
+              Group Key: t.test_label, f.priority_code
+              Buffers: shared hit=32 read=3055 written=1570, temp read=431 written=432
+              ->  Sort  (cost=15583.37..15850.11 rows=106696 width=23) (actual time=301.466..319.203 rows=106735 loops=1)
+                    Sort Key: t.test_label, f.priority_code
+                    Sort Method: external merge  Disk: 3448kB
+                    Buffers: shared hit=32 read=3055 written=1570, temp read=431 written=432
+                    ->  Hash Join  (cost=51.49..4481.58 rows=106696 width=23) (actual time=0.904..207.220 rows=106735 loops=1)
+                          Hash Cond: (f.test_key = t.test_key)
+                          Buffers: shared hit=32 read=3055 written=1570
+                          ->  Seq Scan on fct_lab_event f  (cost=0.00..4149.27 rows=106696 width=14) (actual time=0.032..174.653 rows=106735 loops=1)
+                                Filter: (tat_minutes IS NOT NULL)
+                                Rows Removed by Filter: 992
+                                Buffers: shared hit=32 read=3040 written=1570
+                          ->  Hash  (cost=31.22..31.22 rows=1622 width=17) (actual time=0.854..0.855 rows=1622 loops=1)
+                                Buckets: 2048  Batches: 1  Memory Usage: 97kB
+                                Buffers: shared read=15
+                                ->  Seq Scan on dim_test t  (cost=0.00..31.22 rows=1622 width=17) (actual time=0.049..0.547 rows=1622 loops=1)
+                                      Buffers: shared read=15
+Planning:
+  Buffers: shared hit=141 read=19 dirtied=1
+Planning Time: 2.229 ms
+Execution Time: 382.828 ms

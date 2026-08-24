@@ -1,0 +1,25 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-8.4.2, pluggy-1.6.0
+rootdir: /Users/osmanorka/SpecimenFlow
+configfile: pyproject.toml
+plugins: anyio-4.14.2
+collected 8 items
+
+tests/test_events.py ....                                                [ 50%]
+tests/test_pipeline.py E...                                              [100%]
+
+==================================== ERRORS ====================================
+________________ ERROR at setup of test_raw_load_is_idempotent _________________
+tests/conftest.py:58: in conn
+    connection.execute(RESET_SQL)
+.venv/lib/python3.12/site-packages/psycopg/connection.py:300: in execute
+    raise ex.with_traceback(None)
+E   psycopg.errors.DeadlockDetected: deadlock detected
+E   DETAIL:  Process 1758 waits for AccessExclusiveLock on relation 16462 of database 16384; blocked by process 1756.
+E   Process 1756 waits for RowExclusiveLock on relation 16468 of database 16384; blocked by process 1758.
+E   HINT:  See server log for query details.
+---------------------------- Captured stdout setup -----------------------------
+{"ts": "2026-08-24T08:18:07.657716+00:00", "level": "INFO", "logger": "specimenflow.db", "message": "applied_ddl", "path": "/Users/osmanorka/SpecimenFlow/warehouse/ddl/001_core.sql"}
+=========================== short test summary info ============================
+ERROR tests/test_pipeline.py::test_raw_load_is_idempotent - psycopg.errors.De...
+========================== 7 passed, 1 error in 3.70s ==========================

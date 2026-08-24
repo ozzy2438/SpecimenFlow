@@ -1,0 +1,32 @@
+name: specimenflow
+version: "1.0.0"
+config-version: 2
+profile: specimenflow
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  specimenflow:
+    +on_schema_change: "append_new_columns"
+    staging:
+      +schema: staging
+      +materialized: view
+    dimensions:
+      +schema: warehouse
+      +materialized: table
+    facts:
+      +schema: warehouse
+      +materialized: table
+    marts:
+      +schema: marts
+      +materialized: table
+
+vars:
+  stat_sla_minutes: 60
+  routine_sla_minutes: 240
+  live_window_minutes: 60

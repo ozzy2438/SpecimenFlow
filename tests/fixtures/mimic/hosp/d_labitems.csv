@@ -1,0 +1,5 @@
+itemid,label,fluid,category,loinc_code
+50868,Anion Gap,Blood,Chemistry,1863-0
+50912,Creatinine,Blood,Chemistry,2160-0
+51221,Hematocrit,Blood,Hematology,4544-3
+51464,Bilirubin,Urine,Hematology,5770-3

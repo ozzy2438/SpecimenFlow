@@ -1,0 +1,14 @@
+FROM apache/airflow:2.9.3-python3.12
+
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libpq5 \
+    && rm -rf /var/lib/apt/lists/*
+
+USER airflow
+ENV PYTHONPATH=/opt/airflow/src \
+    DBT_PROFILES_DIR=/opt/airflow/transform
+
+COPY --chown=airflow:0 pyproject.toml /opt/airflow/pkg/pyproject.toml
+COPY --chown=airflow:0 src /opt/airflow/src
+RUN pip install --no-cache-dir "psycopg[binary]" pydantic-settings tenacity boto3 httpx "dbt-postgres>=1.8,<1.10"

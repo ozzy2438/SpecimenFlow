@@ -1,0 +1,42 @@
+{
+  "account_id": {
+    "sensitive": false,
+    "type": "string",
+    "value": "016365604217"
+  },
+  "aws_region": {
+    "sensitive": false,
+    "type": "string",
+    "value": "ap-southeast-2"
+  },
+  "ecr_repository": {
+    "sensitive": false,
+    "type": "string",
+    "value": "016365604217.dkr.ecr.ap-southeast-2.amazonaws.com/specimenflow-pipeline"
+  },
+  "kinesis_stream": {
+    "sensitive": false,
+    "type": "string",
+    "value": "specimenflow-lab-events"
+  },
+  "kinesis_stream_arn": {
+    "sensitive": false,
+    "type": "string",
+    "value": "arn:aws:kinesis:ap-southeast-2:016365604217:stream/specimenflow-lab-events"
+  },
+  "lambda_function": {
+    "sensitive": false,
+    "type": "string",
+    "value": "specimenflow-kinesis-to-s3"
+  },
+  "raw_bucket": {
+    "sensitive": false,
+    "type": "string",
+    "value": "specimenflow-raw-016365604217"
+  },
+  "secret_arn": {
+    "sensitive": false,
+    "type": "string",
+    "value": "arn:aws:secretsmanager:ap-southeast-2:016365604217:secret:specimenflow/warehouse-8ULDmQ"
+  }
+}

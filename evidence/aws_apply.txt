@@ -1,0 +1,14 @@
+AWS apply (2026-08-24T08:14:03Z). RDS skipped (`enable_rds=false`).
+
+account_id = 016365604217
+aws_region = ap-southeast-2
+ecr_repository = 016365604217.dkr.ecr.ap-southeast-2.amazonaws.com/specimenflow-pipeline
+kinesis_stream = specimenflow-lab-events
+kinesis_stream_arn = arn:aws:kinesis:ap-southeast-2:016365604217:stream/specimenflow-lab-events
+lambda_function = specimenflow-kinesis-to-s3
+raw_bucket = specimenflow-raw-016365604217
+secret_arn = arn:aws:secretsmanager:ap-southeast-2:016365604217:secret:specimenflow/warehouse-8ULDmQ
+
+Cost note: Kinesis 1 shard is the main meter (~$0.015/hour). Destroy when finished:
+
+  cd infra/terraform && terraform destroy -var='enable_rds=false'
