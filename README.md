@@ -144,16 +144,22 @@ SQL `EXPLAIN ANALYZE` before/after a covering index: **79.5 ms seq scan → 63.3
 ## AWS
 
 ```bash
-aws sts get-caller-identity --profile default
-cd infra/terraform
-terraform init
-terraform plan
-terraform apply    # creates S3, Kinesis, Lambda, Secrets, ECR, optional RDS
+aws login --profile default --region ap-southeast-2
+aws sts get-caller-identity --profile default --region ap-southeast-2
+eval "$(aws configure export-credentials --profile default --format env)"
+docker run --rm \
+  -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_SESSION_TOKEN \
+  -e AWS_DEFAULT_REGION=ap-southeast-2 \
+  -v "$PWD/infra":/infra \
+  -w /infra/terraform \
+  hashicorp/terraform:1.15.9 \
+  apply -input=false -auto-approve -var='enable_rds=false'
+bash scripts/aws_live_path.sh
 ```
 
-RDS is `db.t4g.micro` in `ap-southeast-2`, publicly reachable only from `allowed_cidr`. Destroy with `terraform destroy` when you are done — this is a demo footprint, not a long-lived production estate.
+That apply creates S3, Kinesis (1 shard), Lambda, Secrets Manager, ECR, CloudWatch, and a least-privilege pipeline role. RDS stays off unless you pass `-var='enable_rds=true'` (`db.t4g.micro`, reachable only from `allowed_cidr`). Destroy with the same Docker/credentials pattern when you are done — Kinesis provisioned mode is the main meter.
 
-Set `S3_BUCKET` and `REPLAY_MODE=kinesis` in `.env` to land files remotely and replay onto the stream. After Lambda writes JSONL, `specimenflow consume` loads `stream/lab-events/` and `quarantine/lab-events/` into the warehouse (idempotent per S3 key).
+`aws_live_path.sh` lands MIMIC-IV Demo gzip to `s3://$S3_BUCKET/raw/`, replays 50 events onto Kinesis, waits for Lambda JSONL under `stream/lab-events/`, and `specimenflow consume`s those objects into the warehouse (idempotent per S3 key).
 
 ## Docs
 
