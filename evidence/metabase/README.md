@@ -1,5 +1,10 @@
-Dashboard SQL catalog was exported by `specimenflow setup-metabase --catalog-only` and every catalog query was executed against the warehouse (`specimenflow verify-dashboards`). See `query_verification.json` (11/11 queries ok). Those timings are fixture-sized; full-demo dashboard timings remain in `evidence/latest.json`.
+# Metabase evidence
 
-Live Metabase UI: Docker image pull may fail in this environment if the macOS keychain cannot be unlocked. Recreate the four boards with `docker compose up -d metabase` then `specimenflow setup-metabase` when Docker Hub auth works.
+Four dashboards were created in a running Metabase (`metabase/metabase:v0.51.2`) against the local warehouse (MIMIC-IV Demo v2.2, 107,727 lab events).
 
-Browser screenshots were not captured in this session.
+- UI: http://localhost:3000 — `admin@specimenflow.local` / `SpecimenFlowAdmin1`
+- Catalog: `analytics/metabase/dashboards.json`
+- Warehouse SQL: `query_verification.json` (11/11 ok on the full demo)
+- Live Metabase API: `live_api_queries.json` (11/11 card queries returned rows, no errors)
+
+If `docker compose pull` fails with a locked macOS keychain, use `scripts/docker_engine_pull.sh` (Engine API, no credsStore).

@@ -1,0 +1,4 @@
+dag_id               | fileloc                                   | owners       | is_paused
+=====================+===========================================+==============+==========
+specimenflow_lab_ops | /opt/airflow/dags/specimenflow_lab_ops.py | specimenflow | True     
+                                                                                           

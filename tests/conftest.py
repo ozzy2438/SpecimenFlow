@@ -1,4 +1,8 @@
-"""Shared warehouse connection for integration tests."""
+"""Shared warehouse connection for integration tests.
+
+Integration tests own `warehouse_test` so they never TRUNCATE the operator
+warehouse that holds demo evidence / Metabase data.
+"""
 
 from __future__ import annotations
 
@@ -8,16 +12,24 @@ import uuid
 import pytest
 
 from specimenflow.config import get_settings
-from specimenflow.db import apply_ddl, connect
+from specimenflow.db import apply_ddl, connect, ensure_database
 from specimenflow.etl.load_raw import load_raw_dir
 from specimenflow.logging import configure_logging
 
 FIXTURE_DIR = os.path.join(os.path.dirname(__file__), "fixtures", "mimic", "hosp")
+TEST_DB = os.environ.get("SPECIMENFLOW_TEST_DB", "warehouse_test")
 
 
 @pytest.fixture(scope="session")
 def settings():
     configure_logging("INFO")
+    os.environ["POSTGRES_DB"] = TEST_DB
+    get_settings.cache_clear()
+    cfg = get_settings()
+    try:
+        ensure_database(TEST_DB, cfg)
+    except Exception as exc:  # pragma: no cover
+        pytest.skip(f"cannot create {TEST_DB}: {exc}")
     get_settings.cache_clear()
     return get_settings()
 

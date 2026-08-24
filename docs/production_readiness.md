@@ -18,7 +18,7 @@ This is a demo-sized estate with production-standard controls. It is ready for a
 | Least privilege IAM | Lambda and pipeline roles scoped in Terraform |
 | dbt tests | unique/not_null, accepted_values, critical-DQ-not-in-facts |
 | Pytest | unit + integration against Postgres |
-| CI | ruff, pytest, dbt, Docker image builds |
+| CI | ruff, pytest, dbt, Docker image builds. Integration tests use `warehouse_test` so they cannot wipe operator data. |
 | SQL optimisation | `EXPLAIN ANALYZE` before/after covering index under `evidence/sql/` |
 | Dashboards | Four Metabase boards; SQL catalog in `analytics/metabase/` |
 

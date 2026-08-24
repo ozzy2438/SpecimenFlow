@@ -1,7 +1,7 @@
 {
   "collection": "SpecimenFlow",
   "version": 1,
-  "exported_at": "2026-08-24T09:09:15.585239+00:00",
+  "exported_at": "2026-08-24T09:48:12.161833+00:00",
   "dashboards": [
     {
       "name": "Turnaround & Bottleneck Analysis",
@@ -46,7 +46,7 @@
           "sql": "SELECT priority_code, count(*) AS events,\n                   count(distinct specimen_key) AS specimens\n            FROM warehouse.fct_lab_event\n            WHERE replay_event_time >= now() - interval '60 minutes'\n            GROUP BY 1",
           "sizeX": 12,
           "sizeY": 6,
-          "col": 12,
+          "col": 0,
           "row": 6
         },
         {
@@ -55,8 +55,8 @@
           "sql": "SELECT sla_at_risk_count, sla_breached_count, events_in_window\n            FROM marts.mart_live_operations",
           "sizeX": 12,
           "sizeY": 6,
-          "col": 0,
-          "row": 12
+          "col": 12,
+          "row": 6
         }
       ]
     },
@@ -86,10 +86,10 @@
           "name": "Reconciliation status",
           "display": "table",
           "sql": "SELECT created_at, source_count, fact_count, unexplained_count, explainable\n            FROM ops.reconciliation\n            ORDER BY created_at DESC\n            LIMIT 20",
-          "sizeX": 24,
+          "sizeX": 12,
           "sizeY": 6,
-          "col": 0,
-          "row": 12
+          "col": 12,
+          "row": 6
         }
       ]
     },
@@ -119,10 +119,10 @@
           "name": "Self-service TAT mart",
           "display": "table",
           "sql": "SELECT activity_day, test_label, priority_code, result_count,\n                   p50_tat_minutes, p90_tat_minutes, p95_tat_minutes, sla_breach_rate\n            FROM marts.mart_lab_turnaround\n            ORDER BY activity_day DESC, result_count DESC\n            LIMIT 500",
-          "sizeX": 24,
-          "sizeY": 6,
-          "col": 0,
-          "row": 12
+          "sizeX": 12,
+          "sizeY": 8,
+          "col": 12,
+          "row": 6
         }
       ]
     }

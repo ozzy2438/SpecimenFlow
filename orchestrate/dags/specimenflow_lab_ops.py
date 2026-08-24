@@ -64,6 +64,14 @@ def _consume():
         raise RuntimeError("consume failed")
 
 
+def _mark_marts():
+    from specimenflow.db import connection
+    from specimenflow.replay.consumer import mark_marts_available
+
+    with connection() as conn:
+        mark_marts_available(conn)
+
+
 def _reconcile():
     from argparse import Namespace
 
@@ -98,6 +106,7 @@ with DAG(
         bash_command="dbt test --project-dir /opt/airflow/transform --profiles-dir /opt/airflow/transform",
         retries=1,
     )
+    mark_marts = PythonOperator(task_id="mark_marts_available", python_callable=_mark_marts)
     reconcile = PythonOperator(task_id="reconcile", python_callable=_reconcile)
 
-    migrate >> load_raw >> replay >> consume >> dbt_run >> dbt_test >> reconcile
+    migrate >> load_raw >> replay >> consume >> dbt_run >> mark_marts >> dbt_test >> reconcile

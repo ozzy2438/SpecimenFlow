@@ -8,7 +8,7 @@ docker compose up -d postgres
 specimenflow run-all --source demo
 ```
 
-Airflow DAG `specimenflow_lab_ops` runs the same steps every 15 minutes (`max_active_runs=1`). Pause it in the UI if you are running the CLI by hand.
+Airflow DAG `specimenflow_lab_ops` wraps the same steps (`max_active_runs=1`, every 15 minutes). Compose creates it **paused** so a local CLI `run-all` is not fighting a scheduler replay of the full demo. Unpause in the UI when you want the schedule.
 
 ## Replay onto AWS Kinesis
 

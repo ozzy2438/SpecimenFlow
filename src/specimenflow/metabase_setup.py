@@ -16,6 +16,13 @@ log = get_logger(__name__)
 ROOT = Path(__file__).resolve().parents[2]
 EXPORT_PATH = ROOT / "analytics" / "metabase" / "dashboards.json"
 
+DASHBOARD_META = {
+    "Live Laboratory Operations": "STAT/routine workload, SLA-at-risk, and in-window volume.",
+    "Turnaround & Bottleneck Analysis": "P50/P90/P95 TAT and SLA breaches by test.",
+    "Data Quality Control Centre": "Rejected records, reconciliation, critical DQ in marts.",
+    "Operational Self-Service Analytics": "Pipeline freshness, test volume, TAT mart for analysts.",
+}
+
 QUESTIONS = [
     {
         "name": "P50/P90/P95 TAT by priority",
@@ -32,6 +39,10 @@ QUESTIONS = [
             ORDER BY 1
         """,
         "display": "bar",
+        "size_x": 12,
+        "size_y": 6,
+        "col": 0,
+        "row": 0,
     },
     {
         "name": "SLA breaches by test",
@@ -46,12 +57,20 @@ QUESTIONS = [
             LIMIT 20
         """,
         "display": "table",
+        "size_x": 24,
+        "size_y": 6,
+        "col": 0,
+        "row": 6,
     },
     {
         "name": "Live laboratory operations",
         "dashboard": "Live Laboratory Operations",
         "sql": "SELECT * FROM marts.mart_live_operations",
         "display": "table",
+        "size_x": 24,
+        "size_y": 6,
+        "col": 0,
+        "row": 0,
     },
     {
         "name": "STAT vs ROUTINE workload",
@@ -64,6 +83,10 @@ QUESTIONS = [
             GROUP BY 1
         """,
         "display": "pie",
+        "size_x": 12,
+        "size_y": 6,
+        "col": 0,
+        "row": 6,
     },
     {
         "name": "SLA at risk",
@@ -73,12 +96,20 @@ QUESTIONS = [
             FROM marts.mart_live_operations
         """,
         "display": "scalar",
+        "size_x": 12,
+        "size_y": 6,
+        "col": 12,
+        "row": 6,
     },
     {
         "name": "Data quality control centre",
         "dashboard": "Data Quality Control Centre",
         "sql": "SELECT * FROM marts.mart_data_quality",
         "display": "table",
+        "size_x": 24,
+        "size_y": 6,
+        "col": 0,
+        "row": 0,
     },
     {
         "name": "Rejected / quarantined records",
@@ -90,6 +121,10 @@ QUESTIONS = [
             ORDER BY records DESC
         """,
         "display": "bar",
+        "size_x": 12,
+        "size_y": 6,
+        "col": 0,
+        "row": 6,
     },
     {
         "name": "Reconciliation status",
@@ -101,12 +136,20 @@ QUESTIONS = [
             LIMIT 20
         """,
         "display": "table",
+        "size_x": 12,
+        "size_y": 6,
+        "col": 12,
+        "row": 6,
     },
     {
         "name": "Pipeline freshness",
         "dashboard": "Operational Self-Service Analytics",
         "sql": "SELECT * FROM marts.mart_pipeline_health",
         "display": "table",
+        "size_x": 24,
+        "size_y": 6,
+        "col": 0,
+        "row": 0,
     },
     {
         "name": "Test volume by day",
@@ -118,6 +161,10 @@ QUESTIONS = [
             ORDER BY 1
         """,
         "display": "line",
+        "size_x": 12,
+        "size_y": 6,
+        "col": 0,
+        "row": 6,
     },
     {
         "name": "Self-service TAT mart",
@@ -130,6 +177,10 @@ QUESTIONS = [
             LIMIT 500
         """,
         "display": "table",
+        "size_x": 12,
+        "size_y": 8,
+        "col": 12,
+        "row": 6,
     },
 ]
 
@@ -161,7 +212,7 @@ def setup_metabase() -> dict:
     for spec in QUESTIONS:
         card_id = _ensure_card(session, spec, db_id, collection_id)
         cards[spec["name"]] = card_id
-        _add_card_to_dashboard(session, dashboards[spec["dashboard"]], card_id)
+        _add_card_to_dashboard(session, dashboards[spec["dashboard"]], card_id, spec)
     export = {
         "database_id": db_id,
         "collection_id": collection_id,
@@ -170,8 +221,10 @@ def setup_metabase() -> dict:
         "questions": QUESTIONS,
     }
     EXPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    EXPORT_PATH.write_text(json.dumps(export, indent=2, default=str))
-    log.info("metabase_ready", extra={"dashboards": dashboards})
+    live_path = EXPORT_PATH.parent / "metabase_live.json"
+    live_path.write_text(json.dumps(export, indent=2, default=str))
+    export_dashboard_catalog()
+    log.info("metabase_ready", extra={"dashboards": dashboards, "live": str(live_path)})
     return export
 
 
@@ -213,8 +266,8 @@ def _ensure_database(session: httpx.Client, cfg) -> int:
             "engine": "postgres",
             "name": "SpecimenFlow Warehouse",
             "details": {
-                "host": cfg.postgres_host if cfg.postgres_host != "localhost" else "postgres",
-                "port": cfg.postgres_port,
+                "host": cfg.metabase_warehouse_host,
+                "port": cfg.metabase_warehouse_port,
                 "dbname": cfg.postgres_db,
                 "user": cfg.postgres_user,
                 "password": cfg.postgres_password,
@@ -239,12 +292,21 @@ def _ensure_collection(session: httpx.Client, name: str) -> int:
 
 
 def _ensure_dashboard(session: httpx.Client, name: str, collection_id: int) -> int:
+    description = DASHBOARD_META.get(name, "")
     r = session.get("/api/dashboard")
     r.raise_for_status()
     for dash in r.json():
         if dash.get("name") == name:
+            if description and dash.get("description") != description:
+                session.put(
+                    f"/api/dashboard/{dash['id']}",
+                    json={"name": name, "description": description, "collection_id": collection_id},
+                )
             return dash["id"]
-    r = session.post("/api/dashboard", json={"name": name, "collection_id": collection_id})
+    r = session.post(
+        "/api/dashboard",
+        json={"name": name, "description": description, "collection_id": collection_id},
+    )
     r.raise_for_status()
     return r.json()["id"]
 
@@ -271,47 +333,65 @@ def _ensure_card(session: httpx.Client, spec: dict, db_id: int, collection_id: i
     return r.json()["id"]
 
 
-def _add_card_to_dashboard(session: httpx.Client, dashboard_id: int, card_id: int) -> None:
+def _add_card_to_dashboard(session: httpx.Client, dashboard_id: int, card_id: int, spec: dict) -> None:
     dash = session.get(f"/api/dashboard/{dashboard_id}").json()
-    existing = {d.get("card_id") or d.get("card", {}).get("id") for d in dash.get("dashcards", [])}
+    dashcards = list(dash.get("dashcards") or dash.get("ordered_cards") or [])
+    existing = {d.get("card_id") or (d.get("card") or {}).get("id") for d in dashcards}
     if card_id in existing:
         return
-    session.post(
-        f"/api/dashboard/{dashboard_id}/cards",
-        json={"cardId": card_id, "sizeX": 12, "sizeY": 6, "col": 0, "row": 0},
-    )
-    # Metabase versions differ; ignore add errors if the card is already present.
+    new_card = {
+        "id": -1 * (len(dashcards) + 1),
+        "card_id": card_id,
+        "row": int(spec.get("row", 0)),
+        "col": int(spec.get("col", 0)),
+        "size_x": int(spec.get("size_x", 12)),
+        "size_y": int(spec.get("size_y", 6)),
+        "parameter_mappings": [],
+        "visualization_settings": {},
+    }
+    payload = {
+        "name": dash.get("name"),
+        "description": dash.get("description") or DASHBOARD_META.get(dash.get("name"), ""),
+        "parameters": dash.get("parameters") or [],
+        "dashcards": dashcards + [new_card],
+        "collection_id": dash.get("collection_id"),
+    }
+    r = session.put(f"/api/dashboard/{dashboard_id}", json=payload)
+    if r.status_code >= 400:
+        session.post(
+            f"/api/dashboard/{dashboard_id}/cards",
+            json={
+                "cardId": card_id,
+                "sizeX": new_card["size_x"],
+                "sizeY": new_card["size_y"],
+                "col": new_card["col"],
+                "row": new_card["row"],
+            },
+        )
     time.sleep(0.05)
 
 
 def export_dashboard_catalog() -> Path:
     """Write reproducible dashboard definitions (SQL + layout). Does not need Metabase running."""
     dashboards: dict[str, dict] = {}
-    descriptions = {
-        "Live Laboratory Operations": "STAT/routine workload, SLA-at-risk, and in-window volume.",
-        "Turnaround & Bottleneck Analysis": "P50/P90/P95 TAT and SLA breaches by test.",
-        "Data Quality Control Centre": "Rejected records, reconciliation, critical DQ in marts.",
-        "Operational Self-Service Analytics": "Pipeline freshness, test volume, TAT mart for analysts.",
-    }
     for spec in QUESTIONS:
         board = dashboards.setdefault(
             spec["dashboard"],
             {
                 "name": spec["dashboard"],
-                "description": descriptions.get(spec["dashboard"], ""),
+                "description": DASHBOARD_META.get(spec["dashboard"], ""),
                 "cards": [],
             },
         )
-        row = len(board["cards"]) * 6
         board["cards"].append(
             {
                 "name": spec["name"],
                 "display": spec["display"],
                 "sql": spec["sql"].strip(),
-                "sizeX": 24 if spec["display"] == "table" else 12,
-                "sizeY": 6,
-                "col": 0 if spec["display"] != "pie" else 12,
-                "row": row,
+                "sizeX": spec.get("size_x", 12),
+                "sizeY": spec.get("size_y", 6),
+                "col": spec.get("col", 0),
+                "row": spec.get("row", 0),
             }
         )
     payload = {

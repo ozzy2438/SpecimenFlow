@@ -39,6 +39,10 @@ class Settings(BaseSettings):
     metabase_url: str = "http://localhost:3000"
     metabase_admin_email: str = "admin@specimenflow.local"
     metabase_admin_password: str = "SpecimenFlowAdmin1"
+    # How the Metabase container reaches Postgres (Compose service name).
+    # Host-run Metabase JAR: localhost + POSTGRES_PORT (55470).
+    metabase_warehouse_host: str = "postgres"
+    metabase_warehouse_port: int = 5432
 
     @property
     def dsn(self) -> str:

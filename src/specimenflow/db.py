@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -15,6 +16,7 @@ from specimenflow.logging import get_logger
 log = get_logger(__name__)
 
 DDL_DIR = Path(__file__).resolve().parents[2] / "warehouse" / "ddl"
+_DB_NAME = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
 
 
 @retry(stop=stop_after_attempt(6), wait=wait_exponential_jitter(initial=0.5, max=8))
@@ -34,6 +36,28 @@ def connection(settings: Settings | None = None) -> Iterator[psycopg.Connection]
     except Exception:
         conn.rollback()
         raise
+    finally:
+        conn.close()
+
+
+def ensure_database(name: str, settings: Settings | None = None) -> None:
+    """Create a database if missing. Used so pytest can own warehouse_test."""
+    if not _DB_NAME.match(name):
+        raise ValueError(f"invalid database name: {name}")
+    cfg = settings or get_settings()
+    admin_dsn = (
+        f"host={cfg.postgres_host} port={cfg.postgres_port} "
+        f"dbname=postgres user={cfg.postgres_user} "
+        f"password={cfg.postgres_password}"
+    )
+    conn = psycopg.connect(admin_dsn, autocommit=True)
+    try:
+        exists = conn.execute(
+            "SELECT 1 FROM pg_database WHERE datname = %s", (name,)
+        ).fetchone()
+        if not exists:
+            conn.execute(f"CREATE DATABASE {name}")
+            log.info("created_database", extra={"name": name})
     finally:
         conn.close()
 

@@ -1,0 +1,130 @@
+{
+  "ok": true,
+  "dashboards": [
+    {
+      "id": 5,
+      "name": "Data Quality Control Centre",
+      "card_count": 3,
+      "description": "Rejected records, reconciliation, critical DQ in marts."
+    },
+    {
+      "id": 3,
+      "name": "Live Laboratory Operations",
+      "card_count": 3,
+      "description": "STAT/routine workload, SLA-at-risk, and in-window volume."
+    },
+    {
+      "id": 4,
+      "name": "Operational Self-Service Analytics",
+      "card_count": 3,
+      "description": "Pipeline freshness, test volume, TAT mart for analysts."
+    },
+    {
+      "id": 2,
+      "name": "Turnaround & Bottleneck Analysis",
+      "card_count": 2,
+      "description": "P50/P90/P95 TAT and SLA breaches by test."
+    }
+  ],
+  "queries": [
+    {
+      "dashboard": "Data Quality Control Centre",
+      "card_id": 32,
+      "name": "Data quality control centre",
+      "http_status": 202,
+      "row_count": 1,
+      "error": null,
+      "running_time": 195
+    },
+    {
+      "dashboard": "Data Quality Control Centre",
+      "card_id": 33,
+      "name": "Rejected / quarantined records",
+      "http_status": 202,
+      "row_count": 0,
+      "error": null,
+      "running_time": 79
+    },
+    {
+      "dashboard": "Data Quality Control Centre",
+      "card_id": 34,
+      "name": "Reconciliation status",
+      "http_status": 202,
+      "row_count": 2,
+      "error": null,
+      "running_time": 63
+    },
+    {
+      "dashboard": "Live Laboratory Operations",
+      "card_id": 29,
+      "name": "Live laboratory operations",
+      "http_status": 202,
+      "row_count": 1,
+      "error": null,
+      "running_time": 58
+    },
+    {
+      "dashboard": "Live Laboratory Operations",
+      "card_id": 30,
+      "name": "STAT vs ROUTINE workload",
+      "http_status": 202,
+      "row_count": 3,
+      "error": null,
+      "running_time": 114
+    },
+    {
+      "dashboard": "Live Laboratory Operations",
+      "card_id": 31,
+      "name": "SLA at risk",
+      "http_status": 202,
+      "row_count": 1,
+      "error": null,
+      "running_time": 33
+    },
+    {
+      "dashboard": "Operational Self-Service Analytics",
+      "card_id": 35,
+      "name": "Pipeline freshness",
+      "http_status": 202,
+      "row_count": 1,
+      "error": null,
+      "running_time": 29
+    },
+    {
+      "dashboard": "Operational Self-Service Analytics",
+      "card_id": 36,
+      "name": "Test volume by day",
+      "http_status": 202,
+      "row_count": 2000,
+      "error": null,
+      "running_time": 282
+    },
+    {
+      "dashboard": "Operational Self-Service Analytics",
+      "card_id": 37,
+      "name": "Self-service TAT mart",
+      "http_status": 202,
+      "row_count": 500,
+      "error": null,
+      "running_time": 103
+    },
+    {
+      "dashboard": "Turnaround & Bottleneck Analysis",
+      "card_id": 27,
+      "name": "P50/P90/P95 TAT by priority",
+      "http_status": 202,
+      "row_count": 3,
+      "error": null,
+      "running_time": 53
+    },
+    {
+      "dashboard": "Turnaround & Bottleneck Analysis",
+      "card_id": 28,
+      "name": "SLA breaches by test",
+      "http_status": 202,
+      "row_count": 20,
+      "error": null,
+      "running_time": 93
+    }
+  ]
+}

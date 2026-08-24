@@ -33,7 +33,12 @@ pytest
 
 ## Airflow and Metabase
 
+If `docker compose pull` fails with a locked macOS keychain (`credsStore` / `user interaction`), pull through the Engine API instead:
+
 ```bash
+chmod +x scripts/docker_engine_pull.sh
+bash scripts/docker_engine_pull.sh metabase/metabase:v0.51.2
+bash scripts/docker_engine_pull.sh apache/airflow:2.9.3-python3.12
 docker compose up -d postgres metabase
 docker compose up --build airflow-init
 docker compose up -d airflow-webserver airflow-scheduler

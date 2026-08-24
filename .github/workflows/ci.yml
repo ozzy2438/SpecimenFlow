@@ -50,14 +50,16 @@ jobs:
           specimenflow migrate
           specimenflow run-all --source fixtures
           dbt parse --project-dir transform
-      - name: Integration tests
-        run: pytest tests -m integration
       - name: dbt tests
         run: dbt test --project-dir transform
       - name: Dashboard SQL catalog
         run: |
           specimenflow setup-metabase --catalog-only
           specimenflow verify-dashboards
+      - name: Integration tests
+        run: pytest tests -m integration
+        env:
+          SPECIMENFLOW_TEST_DB: warehouse_test
 
   docker-build:
     runs-on: ubuntu-latest

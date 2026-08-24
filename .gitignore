@@ -52,6 +52,9 @@ override.tf.json
 orchestrate/logs/
 orchestrate/airflow.db
 
+# Metabase live IDs (environment-specific)
+analytics/metabase/metabase_live.json
+
 # IDE
 .idea/
 .vscode/
