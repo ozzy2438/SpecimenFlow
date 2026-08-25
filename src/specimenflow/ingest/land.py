@@ -27,7 +27,7 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-@retry(stop=stop_after_attempt(5), wait=wait_exponential_jitter(initial=0.5, max=8))
+@retry(stop=stop_after_attempt(5), wait=wait_exponential_jitter(initial=0.5, max=8), reraise=True)
 def _put_object(client, bucket: str, key: str, path: Path) -> None:
     extra = {"ServerSideEncryption": "AES256"}
     client.upload_file(str(path), bucket, key, ExtraArgs=extra)

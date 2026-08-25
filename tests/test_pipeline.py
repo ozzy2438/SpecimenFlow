@@ -90,6 +90,76 @@ def test_late_event_upsert(loaded_raw, conn):
         assert cur.fetchone()[0] == 1
 
 
+def test_late_duplicate_preserves_source_and_warehouse_clocks(loaded_raw, conn):
+    payload = {
+        "labevent_id": 6,
+        "subject_id": 10000032,
+        "hadm_id": 20000001,
+        "specimen_id": 3005,
+        "itemid": 50868,
+        "charttime": "2180-01-02T08:00:00",
+        "storetime": "2180-01-02T08:12:00",
+        "source_event_time": "2180-01-02T08:00:00",
+        "replay_event_time": "2026-08-24T08:00:00+00:00",
+        "priority": "ROUTINE",
+        "value": "15",
+        "valuenum": 15,
+    }
+    assert process_payload(conn, payload, loaded_raw) == "upserted"
+    conn.commit()
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT source_event_time, warehouse_available_at
+            FROM raw.stream_lab_events
+            WHERE labevent_id = 6
+            """
+        )
+        source_event_time, warehouse_available_at = cur.fetchone()
+    late = dict(payload)
+    late["replay_event_time"] = "2026-08-24T12:00:00+00:00"
+    late["value"] = "99"
+    assert process_payload(conn, late, loaded_raw) == "skipped"
+    conn.commit()
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT source_event_time, warehouse_available_at, value, count(*) OVER ()
+            FROM raw.stream_lab_events
+            WHERE labevent_id = 6
+            """
+        )
+        source2, warehouse2, value, n = cur.fetchone()
+    assert n == 1
+    assert source2 == source_event_time
+    assert warehouse2 == warehouse_available_at
+    assert str(source2).startswith("2180-01-02")
+    assert value == "15"
+
+
+def test_consumer_restart_has_empty_backlog_and_no_loss(loaded_raw, conn, settings):
+    settings.replay_mode = "local"
+    settings.replay_limit = None
+    replay_labevents(conn, loaded_raw, settings)
+    conn.commit()
+    first = consume_inbox(conn, loaded_raw)
+    conn.commit()
+    second = consume_inbox(conn, loaded_raw)
+    conn.commit()
+    assert first["upserted"] == 7
+    assert second["upserted"] == 0
+    assert second["errors"] == 0
+    with conn.cursor() as cur:
+        cur.execute("SELECT count(*) FROM raw.stream_lab_events")
+        stream = cur.fetchone()[0]
+        cur.execute("SELECT count(*) FROM raw.mimic_labevents")
+        source = cur.fetchone()[0]
+        cur.execute("SELECT count(*) FROM raw.stream_inbox WHERE processed_at IS NULL")
+        backlog = cur.fetchone()[0]
+    assert stream == source == 7
+    assert backlog == 0
+
+
 def test_reconciliation_explainable_after_full_replay(loaded_raw, conn, settings):
     settings.replay_mode = "local"
     replay_labevents(conn, loaded_raw, settings)

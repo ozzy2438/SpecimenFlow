@@ -11,7 +11,7 @@ help:
 venv:
 	$(PYTHON) -m venv .venv
 	.venv/bin/pip install -U pip
-	.venv/bin/pip install -e ".[dev,transform]"
+	.venv/bin/pip install -e ".[dev,transform,aws]"
 
 install: venv
 
@@ -64,4 +64,4 @@ docker-build:
 	docker build -t specimenflow-pipeline:local .
 
 terraform-init:
-	docker run --rm -v $(CURDIR)/infra/terraform:/workspace -w /workspace hashicorp/terraform:1.9.8 init
+	docker run --rm -v $(CURDIR)/infra/terraform:/workspace -w /workspace hashicorp/terraform:1.15.9 init

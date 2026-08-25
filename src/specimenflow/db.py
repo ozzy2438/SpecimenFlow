@@ -19,7 +19,7 @@ DDL_DIR = Path(__file__).resolve().parents[2] / "warehouse" / "ddl"
 _DB_NAME = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
 
 
-@retry(stop=stop_after_attempt(6), wait=wait_exponential_jitter(initial=0.5, max=8))
+@retry(stop=stop_after_attempt(6), wait=wait_exponential_jitter(initial=0.5, max=8), reraise=True)
 def connect(settings: Settings | None = None) -> psycopg.Connection:
     cfg = settings or get_settings()
     conn = psycopg.connect(cfg.dsn, autocommit=False)

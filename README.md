@@ -6,6 +6,8 @@ This repository is meant to be taken over by a data team: small surface area, te
 
 **Simple → Reliable → Observable → Reproducible → Production-ready.**
 
+![SpecimenFlow architecture](docs/architecture.svg)
+
 ## What you get
 
 ```
@@ -54,7 +56,7 @@ Requires Docker, Python 3.12, and ~2 GB disk. Compose publishes Postgres on **55
 cp .env.example .env
 python3.12 -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev,transform]"
+pip install -e ".[dev,transform,aws]"
 
 docker compose up -d postgres
 specimenflow migrate
@@ -112,7 +114,7 @@ SLA defaults: STAT 60 minutes, ROUTINE 240 minutes, measured as `storetime - cha
 
 | Failure | Behaviour |
 | --- | --- |
-| Duplicate file / replay | `ON CONFLICT` upsert; unique `labevent_id` |
+| Duplicate file / replay | `ON CONFLICT DO NOTHING`; unique `labevent_id` |
 | Late event | Same upsert; clinical `source_event_time` unchanged |
 | Malformed payload | `ops.quarantine_lab_event` (`critical`); not loaded to facts/marts |
 | Missing encounter | Allowed (outpatient labs); `encounter_key` null |

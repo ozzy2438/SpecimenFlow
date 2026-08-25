@@ -132,6 +132,19 @@ resource "aws_cloudwatch_metric_alarm" "lambda_errors" {
   }
 }
 
+resource "aws_cloudwatch_metric_alarm" "lab_events_rejected" {
+  alarm_name          = "${var.project_name}-lab-events-rejected"
+  comparison_operator = "GreaterThanThreshold"
+  evaluation_periods  = 1
+  metric_name         = "LabEventsRejected"
+  namespace           = "SpecimenFlow"
+  period              = 60
+  statistic           = "Sum"
+  threshold           = 0
+  treat_missing_data  = "notBreaching"
+  alarm_description   = "Malformed lab events quarantined by the Kinesis Lambda"
+}
+
 resource "aws_cloudwatch_metric_alarm" "kinesis_iterator_age" {
   alarm_name          = "${var.project_name}-kinesis-iterator-age"
   comparison_operator = "GreaterThanThreshold"

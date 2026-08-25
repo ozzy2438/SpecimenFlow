@@ -1,29 +1,29 @@
 Login Succeeded
 The push refers to repository [016365604217.dkr.ecr.ap-southeast-2.amazonaws.com/specimenflow-pipeline]
-0f5d7465a5bb: Waiting
-3a5e2823aa71: Waiting
-7139c142c2a6: Waiting
-cc81b46a6ab5: Waiting
-584ca90b2eb6: Waiting
-a0337e7a879f: Waiting
 b79688d9f7ec: Waiting
-66564f910c8a: Waiting
+cc81b46a6ab5: Waiting
 1889df08b4d0: Waiting
+66564f910c8a: Waiting
 29250257487f: Waiting
 6ea4f90c4a61: Waiting
-138bac1791d8: Waiting
+7139c142c2a6: Waiting
+584ca90b2eb6: Waiting
 9d15894547ae: Waiting
+a0337e7a879f: Waiting
+0f5d7465a5bb: Waiting
+3a5e2823aa71: Waiting
+138bac1791d8: Waiting
+cc81b46a6ab5: Layer already exists
+1889df08b4d0: Layer already exists
+66564f910c8a: Layer already exists
+29250257487f: Layer already exists
 6ea4f90c4a61: Layer already exists
-138bac1791d8: Layer already exists
+7139c142c2a6: Layer already exists
+584ca90b2eb6: Layer already exists
 9d15894547ae: Layer already exists
+a0337e7a879f: Layer already exists
 0f5d7465a5bb: Layer already exists
 3a5e2823aa71: Layer already exists
-7139c142c2a6: Layer already exists
-cc81b46a6ab5: Layer already exists
-584ca90b2eb6: Layer already exists
-a0337e7a879f: Layer already exists
+138bac1791d8: Layer already exists
 b79688d9f7ec: Layer already exists
-66564f910c8a: Layer already exists
-1889df08b4d0: Layer already exists
-29250257487f: Layer already exists
 live: digest: sha256:285f8034d981c0bd310c93c197311b3b4b3526afbbaff09cad2d734733e38c5b size: 3161

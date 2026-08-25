@@ -9,9 +9,16 @@ cd "$(dirname "$0")/.."
 : "${AWS_PROFILE:=default}"
 : "${KINESIS_STREAM:=specimenflow-lab-events}"
 : "${REPLAY_LIMIT:=50}"
-: "${APPLY_TERRAFORM:=1}"
+# Skip apply after a fresh clone (no local tfstate) so we do not recreate live resources.
+if [[ -z "${APPLY_TERRAFORM:-}" ]]; then
+  if [[ -f infra/terraform/terraform.tfstate ]]; then
+    APPLY_TERRAFORM=1
+  else
+    APPLY_TERRAFORM=0
+  fi
+fi
 
-export S3_BUCKET AWS_REGION AWS_PROFILE KINESIS_STREAM REPLAY_LIMIT
+export S3_BUCKET AWS_REGION AWS_PROFILE KINESIS_STREAM REPLAY_LIMIT APPLY_TERRAFORM
 export REPLAY_MODE=kinesis
 unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_CREDENTIAL_EXPIRATION || true
 
@@ -44,21 +51,23 @@ echo "== land =="
 .venv/bin/specimenflow land --source demo | tee evidence/aws/land.json
 
 echo "== kinesis replay (limit ${REPLAY_LIMIT}) =="
+aws s3 ls "s3://${S3_BUCKET}/stream/lab-events/" --recursive \
+  --region "$AWS_REGION" > evidence/aws/s3_stream_before.txt || true
 .venv/bin/specimenflow replay | tee evidence/aws/replay.json
 
-echo "== wait for Lambda JSONL =="
+echo "== wait for new Lambda JSONL =="
 found=0
-for i in $(seq 1 18); do
+for i in $(seq 1 24); do
   aws s3 ls "s3://${S3_BUCKET}/stream/lab-events/" --recursive \
     --region "$AWS_REGION" > evidence/aws/s3_stream.txt || true
-  if [[ -s evidence/aws/s3_stream.txt ]]; then
+  if ! diff -q evidence/aws/s3_stream_before.txt evidence/aws/s3_stream.txt >/dev/null 2>&1; then
     found=1
     break
   fi
   sleep 5
 done
 if [[ "$found" -ne 1 ]]; then
-  echo "Lambda did not write stream JSONL within wait window" >&2
+  echo "Lambda did not write a new stream JSONL within wait window" >&2
   exit 2
 fi
 

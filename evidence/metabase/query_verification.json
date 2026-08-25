@@ -8,7 +8,7 @@
       "dashboard": "Turnaround & Bottleneck Analysis",
       "sql": "SELECT priority_code,\n                   percentile_cont(0.50) WITHIN GROUP (ORDER BY tat_minutes) AS p50,\n                   percentile_cont(0.90) WITHIN GROUP (ORDER BY tat_minutes) AS p90,\n                   percentile_cont(0.95) WITHIN GROUP (ORDER BY tat_minutes) AS p95,\n                   count(*) AS results\n            FROM warehouse.fct_lab_event\n            WHERE tat_minutes IS NOT NULL\n            GROUP BY 1\n            ORDER BY 1",
       "ok": true,
-      "elapsed_ms": 30.404,
+      "elapsed_ms": 782.723,
       "row_count": 3,
       "columns": [
         "priority_code",
@@ -23,7 +23,7 @@
       "dashboard": "Turnaround & Bottleneck Analysis",
       "sql": "SELECT t.test_label, count(*) FILTER (WHERE f.sla_breached) AS sla_breaches,\n                   count(*) AS results\n            FROM warehouse.fct_lab_event f\n            JOIN warehouse.dim_test t ON t.test_key = f.test_key\n            GROUP BY 1\n            ORDER BY sla_breaches DESC\n            LIMIT 20",
       "ok": true,
-      "elapsed_ms": 39.193,
+      "elapsed_ms": 47.365,
       "row_count": 20,
       "columns": [
         "test_label",
@@ -36,7 +36,7 @@
       "dashboard": "Live Laboratory Operations",
       "sql": "SELECT * FROM marts.mart_live_operations",
       "ok": true,
-      "elapsed_ms": 0.789,
+      "elapsed_ms": 1.052,
       "row_count": 1,
       "columns": [
         "snapshot_at",
@@ -58,8 +58,8 @@
       "dashboard": "Live Laboratory Operations",
       "sql": "SELECT priority_code, count(*) AS events,\n                   count(distinct specimen_key) AS specimens\n            FROM warehouse.fct_lab_event\n            WHERE replay_event_time >= now() - interval '60 minutes'\n            GROUP BY 1",
       "ok": true,
-      "elapsed_ms": 57.271,
-      "row_count": 3,
+      "elapsed_ms": 2.517,
+      "row_count": 0,
       "columns": [
         "priority_code",
         "events",
@@ -71,7 +71,7 @@
       "dashboard": "Live Laboratory Operations",
       "sql": "SELECT sla_at_risk_count, sla_breached_count, events_in_window\n            FROM marts.mart_live_operations",
       "ok": true,
-      "elapsed_ms": 0.288,
+      "elapsed_ms": 0.296,
       "row_count": 1,
       "columns": [
         "sla_at_risk_count",
@@ -84,7 +84,7 @@
       "dashboard": "Data Quality Control Centre",
       "sql": "SELECT * FROM marts.mart_data_quality",
       "ok": true,
-      "elapsed_ms": 0.359,
+      "elapsed_ms": 0.393,
       "row_count": 1,
       "columns": [
         "snapshot_at",
@@ -105,7 +105,7 @@
       "dashboard": "Data Quality Control Centre",
       "sql": "SELECT severity, reason_code, count(*) AS records\n            FROM ops.quarantine_lab_event\n            GROUP BY 1, 2\n            ORDER BY records DESC",
       "ok": true,
-      "elapsed_ms": 0.915,
+      "elapsed_ms": 0.782,
       "row_count": 0,
       "columns": [
         "severity",
@@ -118,8 +118,8 @@
       "dashboard": "Data Quality Control Centre",
       "sql": "SELECT created_at, source_count, fact_count, unexplained_count, explainable\n            FROM ops.reconciliation\n            ORDER BY created_at DESC\n            LIMIT 20",
       "ok": true,
-      "elapsed_ms": 1.025,
-      "row_count": 2,
+      "elapsed_ms": 0.749,
+      "row_count": 3,
       "columns": [
         "created_at",
         "source_count",
@@ -133,7 +133,7 @@
       "dashboard": "Operational Self-Service Analytics",
       "sql": "SELECT * FROM marts.mart_pipeline_health",
       "ok": true,
-      "elapsed_ms": 0.39,
+      "elapsed_ms": 0.392,
       "row_count": 1,
       "columns": [
         "snapshot_at",
@@ -154,7 +154,7 @@
       "dashboard": "Operational Self-Service Analytics",
       "sql": "SELECT activity_day, sum(result_count) AS tests\n            FROM marts.mart_lab_turnaround\n            GROUP BY 1\n            ORDER BY 1",
       "ok": true,
-      "elapsed_ms": 25.126,
+      "elapsed_ms": 556.134,
       "row_count": 2432,
       "columns": [
         "activity_day",
@@ -166,7 +166,7 @@
       "dashboard": "Operational Self-Service Analytics",
       "sql": "SELECT activity_day, test_label, priority_code, result_count,\n                   p50_tat_minutes, p90_tat_minutes, p95_tat_minutes, sla_breach_rate\n            FROM marts.mart_lab_turnaround\n            ORDER BY activity_day DESC, result_count DESC\n            LIMIT 500",
       "ok": true,
-      "elapsed_ms": 1.488,
+      "elapsed_ms": 5.209,
       "row_count": 500,
       "columns": [
         "activity_day",

@@ -2,6 +2,8 @@
 
 SpecimenFlow is a laboratory operations data platform. Clinical timestamps from MIMIC-IV Demo are never rewritten. Replay only adds operational clocks.
 
+![SpecimenFlow architecture](architecture.svg)
+
 ```mermaid
 flowchart LR
   subgraph source [Public source]

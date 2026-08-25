@@ -34,6 +34,8 @@ data/tmp/
 
 # Evidence working copies (committed evidence lives in evidence/)
 evidence/_scratch/
+evidence/aws/s3_stream_before.txt
+evidence/pytest/ruff.txt
 
 # Terraform
 infra/terraform/.terraform/

@@ -15,7 +15,7 @@ cd SpecimenFlow
 cp .env.example .env
 python3.12 -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev,transform]"
+pip install -e ".[dev,transform,aws]"
 
 docker compose up -d postgres
 # host port is 55470 by default so it does not collide with a local Postgres

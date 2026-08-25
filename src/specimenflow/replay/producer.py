@@ -28,7 +28,7 @@ ORDER BY charttime NULLS LAST, labevent_id
 """
 
 
-@retry(stop=stop_after_attempt(5), wait=wait_exponential_jitter(initial=0.4, max=6))
+@retry(stop=stop_after_attempt(5), wait=wait_exponential_jitter(initial=0.4, max=6), reraise=True)
 def _put_records(client, stream: str, records: list[dict]) -> None:
     resp = client.put_records(StreamName=stream, Records=records)
     failed = resp.get("FailedRecordCount", 0)

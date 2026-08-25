@@ -12,7 +12,7 @@ This is a demo-sized estate with production-standard controls. It is ready for a
 | Malformed records | Critical quarantine; excluded from facts/marts |
 | Missing relationships | Null `hadm_id` allowed; unknown location/service hashed to `UNKNOWN` |
 | Retry / backoff | Tenacity on DB, S3, Kinesis; Airflow 3× exponential |
-| Restart | Inbox `processed_at` + SKIP LOCKED; no unexplained loss in evidence |
+| Restart | Inbox `processed_at` + SKIP LOCKED; duplicate `labevent_id` is first-write-wins (`ON CONFLICT DO NOTHING`) |
 | Structured logs | JSON to stdout; secrets not in log fields |
 | Secrets | `.env` / Secrets Manager; nothing committed |
 | Least privilege IAM | Lambda and pipeline roles scoped in Terraform |

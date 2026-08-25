@@ -30,13 +30,7 @@ INSERT INTO raw.stream_lab_events (
     %(comments)s, %(source_event_time)s, %(replay_event_time)s, %(ingested_at)s,
     %(warehouse_available_at)s, %(payload_hash)s, %(run_id)s
 )
-ON CONFLICT (labevent_id) DO UPDATE SET
-    replay_event_time = EXCLUDED.replay_event_time,
-    ingested_at = EXCLUDED.ingested_at,
-    warehouse_available_at = EXCLUDED.warehouse_available_at,
-    payload_hash = EXCLUDED.payload_hash
-WHERE raw.stream_lab_events.payload_hash IS DISTINCT FROM EXCLUDED.payload_hash
-   OR raw.stream_lab_events.warehouse_available_at IS DISTINCT FROM EXCLUDED.warehouse_available_at
+ON CONFLICT (labevent_id) DO NOTHING
 """
 
 
@@ -159,22 +153,21 @@ def process_payload(
     row = _typed_row(payload, run_id, ingested_at)
     with conn.cursor() as cur:
         cur.execute(UPSERT_SQL, row)
-        cur.execute(
-            """
-            INSERT INTO ops.event_latency (
-                labevent_id, source_event_time, replay_event_time,
-                ingested_at, warehouse_available_at
+        inserted = cur.rowcount > 0
+        if inserted:
+            cur.execute(
+                """
+                INSERT INTO ops.event_latency (
+                    labevent_id, source_event_time, replay_event_time,
+                    ingested_at, warehouse_available_at
+                )
+                VALUES (%(labevent_id)s, %(source_event_time)s, %(replay_event_time)s,
+                        %(ingested_at)s, %(warehouse_available_at)s)
+                ON CONFLICT (labevent_id) DO NOTHING
+                """,
+                row,
             )
-            VALUES (%(labevent_id)s, %(source_event_time)s, %(replay_event_time)s,
-                    %(ingested_at)s, %(warehouse_available_at)s)
-            ON CONFLICT (labevent_id) DO UPDATE SET
-                replay_event_time = EXCLUDED.replay_event_time,
-                ingested_at = EXCLUDED.ingested_at,
-                warehouse_available_at = EXCLUDED.warehouse_available_at
-            """,
-            row,
-        )
-    return "upserted"
+    return "upserted" if inserted else "skipped"
 
 
 def parse_jsonl(body: bytes | str) -> list[dict[str, Any]]:
@@ -292,6 +285,7 @@ def consume_stream(
     s3_stats = consume_s3(conn, run_id, settings)
     combined = {
         "upserted": inbox.get("upserted", 0) + s3_stats.get("upserted", 0),
+        "skipped": inbox.get("skipped", 0) + s3_stats.get("skipped", 0),
         "quarantined": inbox.get("quarantined", 0) + s3_stats.get("quarantined", 0),
         "errors": inbox.get("errors", 0) + s3_stats.get("errors", 0),
         "inbox": inbox,
@@ -302,7 +296,7 @@ def consume_stream(
 
 
 def consume_inbox(conn: psycopg.Connection, run_id: uuid.UUID, batch_size: int = 500) -> dict[str, int]:
-    stats = {"upserted": 0, "quarantined": 0, "errors": 0}
+    stats = {"upserted": 0, "skipped": 0, "quarantined": 0, "errors": 0}
     while True:
         try:
             with conn.cursor() as cur:
@@ -365,6 +359,13 @@ def consume_inbox(conn: psycopg.Connection, run_id: uuid.UUID, batch_size: int =
             conn.rollback()
             log.warning("consume_batch_deadlock", extra={"error": str(exc)})
             time.sleep(0.25)
+        except psycopg.OperationalError as exc:
+            log.warning("consume_operational_error", extra={"error": str(exc)})
+            try:
+                conn.rollback()
+            except Exception:
+                pass
+            raise
     log.info("consume_done", extra=stats)
     return stats
 

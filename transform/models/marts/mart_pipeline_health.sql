@@ -18,6 +18,7 @@ select
             order by extract(epoch from (warehouse_available_at - replay_event_time))
         )
         from {{ source('ops', 'event_latency') }}
+        where warehouse_available_at >= replay_event_time
     ) as p95_event_to_warehouse_seconds,
     (
         select percentile_cont(0.95) within group (
@@ -25,6 +26,7 @@ select
         )
         from {{ source('ops', 'event_latency') }}
         where mart_available_at is not null
+          and mart_available_at >= replay_event_time
     ) as p95_event_to_mart_seconds,
     (select count(*) from {{ source('mimic_raw', 'stream_inbox') }} where processed_at is null)
         as inbox_backlog,

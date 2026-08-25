@@ -1,4 +1,4 @@
-2026-08-24T14:28:36.891000+00:00 2026/08/24/[$LATEST]fdd677823ff242d08aeeeacdd7d7ffb8 INIT_START Runtime Version: python:3.12.mainlinev2.v27	Runtime Version ARN: arn:aws:lambda:ap-southeast-2::runtime:fb4a5cbb4aeb1909cf946882192e0e708d8756b3a866c3ab89a3cfcfffeca7bc
-2026-08-24T14:28:37.295000+00:00 2026/08/24/[$LATEST]fdd677823ff242d08aeeeacdd7d7ffb8 START RequestId: 00ce6bf0-0c86-4230-83d1-37fe76178ddc Version: $LATEST
-2026-08-24T14:28:37.592000+00:00 2026/08/24/[$LATEST]fdd677823ff242d08aeeeacdd7d7ffb8 END RequestId: 00ce6bf0-0c86-4230-83d1-37fe76178ddc
-2026-08-24T14:28:37.592000+00:00 2026/08/24/[$LATEST]fdd677823ff242d08aeeeacdd7d7ffb8 REPORT RequestId: 00ce6bf0-0c86-4230-83d1-37fe76178ddc	Duration: 296.85 ms	Billed Duration: 698 ms	Memory Size: 256 MB	Max Memory Used: 98 MB	Init Duration: 400.67 ms
+2026-08-25T01:36:37.346000+00:00 2026/08/25/[$LATEST]f83b9158251e43fa89930686e2068337 INIT_START Runtime Version: python:3.12.mainlinev2.v27	Runtime Version ARN: arn:aws:lambda:ap-southeast-2::runtime:fb4a5cbb4aeb1909cf946882192e0e708d8756b3a866c3ab89a3cfcfffeca7bc
+2026-08-25T01:36:37.836000+00:00 2026/08/25/[$LATEST]f83b9158251e43fa89930686e2068337 START RequestId: 75dfc6e8-7692-496f-b2ba-a1433d0edb4c Version: $LATEST
+2026-08-25T01:36:38.133000+00:00 2026/08/25/[$LATEST]f83b9158251e43fa89930686e2068337 END RequestId: 75dfc6e8-7692-496f-b2ba-a1433d0edb4c
+2026-08-25T01:36:38.134000+00:00 2026/08/25/[$LATEST]f83b9158251e43fa89930686e2068337 REPORT RequestId: 75dfc6e8-7692-496f-b2ba-a1433d0edb4c	Duration: 296.52 ms	Billed Duration: 784 ms	Memory Size: 256 MB	Max Memory Used: 98 MB	Init Duration: 487.16 ms

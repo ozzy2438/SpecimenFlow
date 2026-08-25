@@ -14,4 +14,7 @@ def boto3_session(settings: Settings | None = None) -> boto3.Session:
     if os.environ.get("AWS_ACCESS_KEY_ID"):
         return boto3.Session(region_name=cfg.aws_region)
     profile = cfg.aws_profile or None
-    return boto3.Session(profile_name=profile, region_name=cfg.aws_region)
+    kwargs: dict = {"region_name": cfg.aws_region}
+    if profile:
+        kwargs["profile_name"] = profile
+    return boto3.Session(**kwargs)
